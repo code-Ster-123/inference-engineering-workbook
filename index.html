@@ -1,19 +1,183 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inference Engineering workbook</title>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700;800&display=swap" rel="stylesheet">
+<meta name="description" content="Interactive, chapter-by-chapter exercises and labs for the book Inference Engineering by Philip Kiely.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0b0b0c,#eef1f5);--mut:light-dark(#5b6170,#9aa3b2);--line:light-dark(#e3e6eb,#29303b)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif}
-header{background:light-dark(#0b0b0c,#1a2029);color:#fff;padding:48px 18px 40px}
-.w{max-width:820px;margin:0 auto}h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0}header p{opacity:.8;max-width:60ch}
-main{padding:24px 18px 60px}a.ch{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
-a.ch b{display:block;font-size:20px}a.ch small{color:var(--mut)}a.ch:hover b{text-decoration:underline}
-i{width:40px;height:40px;border-radius:50%;border:8px solid #e6261f}.soon{opacity:.45}.soon i{border-color:var(--mut)}
-</style></head><body>
-<header><div class="w"><h1>Inference Engineering workbook</h1><p>Interactive, chapter-by-chapter exercises written as study notes for <i style="all:unset;font-style:italic">Inference Engineering</i> by Philip Kiely. The summaries and questions are original; read the book for the full text.</p></div></header>
-<main class="w">
-<a class="ch" href="ch00-01/"><i></i><span><b>Chapters 0–1: Inference &amp; Prerequisites</b><small>10 stations · 50 questions · 2 labs · flashcards</small></span></a>
-<a class="ch" href="ch02/"><i style="border-color:#0a5cff"></i><span><b>Chapter 2: Models</b><small>11 stations · 60 questions · 3 labs (sampling, roofline, attention) · flashcards</small></span></a>
-<div class="ch soon" style="display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;padding:18px 0"><i></i><span><b>Chapter 3: Hardware</b><br><small>Coming next</small></span></div>
-</main></body></html>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0b0b0c,#eef1f5);--mut:light-dark(#5b6170,#9aa3b2);--line:light-dark(#e3e6eb,#29303b);--soft:light-dark(#f3f5f8,#1a2029);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--night:#0b0d12}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.06;margin:0}
+a{color:inherit}
+.w{max-width:1180px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--night);color:#fff;padding:22px 0 0}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
+.nav a{text-decoration:none;opacity:.85}.nav a:hover{opacity:1;text-decoration:underline}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding:44px 0 34px}
+.hero h1{font-size:clamp(40px,7vw,76px);font-weight:800;letter-spacing:-.02em;max-width:13ch}
+.hero p{font-size:19px;opacity:.82;max-width:56ch;margin:18px 0 0}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.cta a{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none}
+.c1{background:var(--amber);color:#111}.c2{border:2px solid #ffffff55;color:#fff}
+.c2:hover{border-color:#fff}
+.mapwrap{padding:6px 0 30px}
+#route{width:100%;height:auto;display:block}
+#route text{font-family:Figtree,system-ui,sans-serif}
+@media(max-width:600px){#route .rl{display:none}#route{margin:0 -8px;width:calc(100% + 16px)}}
+.stats{display:flex;flex-wrap:wrap;gap:28px;border-top:1px solid #ffffff22;padding:20px 0 26px;font-size:15px;opacity:.85}
+.stats b{display:block;font-size:30px;font-weight:800;opacity:1}
+</style>
+<header class="hero">
+ <div class="w">
+  <nav class="nav"><span>Inference Engineering · workbook</span><a href="https://github.com/code-Ster-123/inference-engineering-workbook">GitHub</a></nav>
+  <div class="hgrid">
+   <div>
+    <h1>Learn inference engineering one station at a time</h1>
+    <p>Interactive exercises, hands-on labs and flashcards for each chapter of <i>Inference Engineering</i> by Philip Kiely. The book covers everything from CUDA kernels to multi-cloud capacity planning. Read a short summary, answer questions, try the ideas in a lab, then move to the next station.</p>
+    <div class="cta"><a class="c1" id="go" href="ch00-01/">Start with Chapters 0–1 →</a><a class="c2" href="#chapters">See all chapters</a></div>
+   </div>
+  </div>
+  <div class="mapwrap"><svg id="route" viewBox="0 0 1000 262" role="img" aria-label="Route map of the book: eight chapter stations from Inference to Production, with finished workbooks marked"></svg></div>
+  <div class="stats" id="stats"></div>
+ </div>
+</header>
+
+<style>
+section{padding:64px 0}
+.kick{font-size:15px;font-weight:700;color:var(--red);margin:0 0 10px}
+h2{font-size:clamp(30px,4.6vw,46px);font-weight:800;letter-spacing:-.01em;max-width:22ch}
+.lead{color:var(--mut);max-width:60ch;margin:14px 0 0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:36px;position:relative}
+.steps::before{content:"";position:absolute;left:0;right:0;top:21px;height:10px;background:linear-gradient(90deg,var(--blue) 25%,var(--red) 0 50%,var(--green) 0 75%,var(--amber) 0)}
+.step{position:relative;padding-right:22px}
+.step i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--bg);border:8px solid var(--c);font-style:normal;font-weight:800;font-size:17px}
+.step h3{font-size:21px;margin:16px 0 6px}
+.step p{margin:0;color:var(--mut);font-size:16px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr);gap:22px}.steps::before{left:21px;right:auto;top:0;bottom:0;width:10px;height:auto;background:linear-gradient(180deg,var(--blue) 25%,var(--red) 0 50%,var(--green) 0 75%,var(--amber) 0)}.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 16px;padding:0}.step h3{margin:4px 0}.step p{grid-column:2}}
+</style>
+<section>
+ <div class="w">
+  <p class="kick">How it works</p>
+  <h2>Each chapter is a metro line. Each station takes about five minutes.</h2>
+  <div class="steps">
+   <div class="step" style="--c:var(--blue)"><i>1</i><h3>Read</h3><p>A short summary of each section in plain language, with page references so you can go back to the book.</p></div>
+   <div class="step" style="--c:var(--red)"><i>2</i><h3>Answer</h3><p>Quick checks, matching, sorting, ordering, calculations and open questions, with an explanation for every answer.</p></div>
+   <div class="step" style="--c:var(--green)"><i>3</i><h3>Experiment</h3><p>Labs where you change the numbers yourself: TTFT vs. TPS, latency tails, sampling, the roofline, attention intensity.</p></div>
+   <div class="step" style="--c:var(--amber)"><i>4</i><h3>Review</h3><p>A capstone scenario that ties the chapter together, then a flashcard deck. Your progress stays in your browser.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+#chapters{background:var(--soft)}
+.line{margin-top:34px}
+.ch{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 18px;text-decoration:none;color:inherit}
+.rail{position:relative;display:flex;justify-content:center}
+.rail::before{content:"";position:absolute;top:0;bottom:0;width:12px;background:var(--c)}
+.ch:first-child .rail::before{top:34px}.ch:last-child .rail::before{bottom:calc(100% - 34px)}
+.dot{position:relative;margin-top:12px;width:44px;height:44px;border-radius:50%;background:var(--soft);border:9px solid var(--c);display:grid;place-items:center}
+.live .dot{width:52px;height:52px;margin-top:8px;border-radius:14px;background:var(--bg);border:6px solid var(--ink);font-weight:800;font-size:18px}
+.body{padding:14px 0 30px}
+.body h3{font-size:clamp(22px,3vw,28px);font-weight:800}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;margin-left:8px;vertical-align:4px}
+.tag.on{background:var(--green);color:#fff}.tag.off{background:var(--line);color:var(--mut)}
+.secs{color:var(--mut);margin:8px 0 0;font-size:16px;max-width:80ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:15px;font-weight:600}
+.bar{flex:1 1 220px;max-width:340px;height:10px;border-radius:5px;background:var(--line);align-self:center;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--c)}
+a.live:hover h3{text-decoration:underline}
+.open{display:inline-flex;margin-top:14px;min-height:44px;align-items:center;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700}
+</style>
+<section id="chapters">
+ <div class="w">
+  <p class="kick">The route</p>
+  <h2>Eight chapters, from first principles to production</h2>
+  <p class="lead">Workbooks are added chapter by chapter. Finished chapters show your progress on this device.</p>
+  <div class="line" id="line"></div>
+ </div>
+</section>
+
+<style>
+.labs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:34px}
+.lab{border-top:10px solid var(--c);padding:18px 0 0}
+.lab h3{font-size:21px}
+.lab p{color:var(--mut);margin:8px 0 10px;font-size:16px}
+.lab a{font-weight:700;font-size:15px}
+</style>
+<section>
+ <div class="w">
+  <p class="kick">Labs</p>
+  <h2>Change the numbers yourself</h2>
+  <div class="labs" id="labs"></div>
+ </div>
+</section>
+
+<style>
+footer{background:var(--night);color:#ffffffcc;padding:48px 0 56px;font-size:15px}
+footer h3{color:#fff;font-size:24px;margin-bottom:10px}
+footer p{max-width:70ch;margin:8px 0}
+footer a{color:#fff;font-weight:700}
+</style>
+<footer>
+ <div class="w">
+  <h3>About this workbook</h3>
+  <p>This is an unofficial study companion to <i>Inference Engineering</i> by Philip Kiely (Baseten Books, 2026). The summaries, exercises and labs are original study notes with page references. They don't reproduce the book, so read the book for the full material.</p>
+  <p>Each chapter is a single HTML file with no build step and no tracking. Progress is saved in your browser's localStorage. Source: <a href="https://github.com/code-Ster-123/inference-engineering-workbook">github.com/code-Ster-123/inference-engineering-workbook</a></p>
+ </div>
+</footer>
+
+<script>
+{
+const C=[
+ {n:`0`,t:`Inference`,s:`The runtime, infrastructure and tooling layers; batching, caching, quantization, speculation, parallelism, disaggregation`,c:`var(--blue)`,href:`ch00-01/`,key:`ie-wb-ch01-v1`,ids:[`l1`],q:7},
+ {n:`1`,t:`Prerequisites`,s:`Scale and specialization · About your app · Model selection, evals, fine-tuning, distillation · TTFT, TPS and latency percentiles`,c:`var(--red)`,href:`ch00-01/`,key:`ie-wb-ch01-v1`,ids:[`l2`,`l3`,`l4`,`l5`,`l6`,`l7`,`l8`,`l9`,`l10`],q:43},
+ {n:`2`,t:`Models`,s:`Neural networks · LLM inference mechanics, attention, MoE · Image and video generation · Calculating bottlenecks · Optimizing attention`,c:`var(--green)`,href:`ch02/`,key:`ie-wb-ch02-v1`,ids:[`m1`,`m2`,`m3`,`m4`,`m5`,`m6`,`m7`,`m8`,`m9`,`m10`,`m11`],q:60},
+ {n:`3`,t:`Hardware`,s:`GPU architecture · GPU generations · Instances · Other datacenter accelerators · Local inference`,c:`var(--amber)`},
+ {n:`4`,t:`Software`,s:`CUDA · Deep learning frameworks · Inference engines (vLLM, SGLang, TensorRT-LLM) · NVIDIA Dynamo · Benchmarking and load testing`,c:`var(--blue)`},
+ {n:`5`,t:`Techniques`,s:`Quantization · Speculative decoding · Caching · Model parallelism · Disaggregation`,c:`var(--red)`},
+ {n:`6`,t:`Modalities`,s:`Vision language models · Embeddings · ASR · TTS · Image and video generation`,c:`var(--green)`},
+ {n:`7`,t:`Production`,s:`Containerization · Autoscaling · Multi-cloud capacity · Testing and deployment · Client code`,c:`var(--amber)`}
+];
+const LABS=[[`TTFT vs. TPS`,`Set the time to first token and the stream speed, then watch a response arrive.`,`Ch 1`,`ch00-01/`,`var(--red)`],[`Latency tails`,`Add slow outliers to 2,000 requests and see P99 pull away from the median.`,`Ch 1`,`ch00-01/`,`var(--red)`],[`Token sampling`,`Change temperature, top-k and top-p, then sample the next token yourself.`,`Ch 2`,`ch02/`,`var(--green)`],[`Roofline`,`Move a workload along the H100 roofline, from memory-bound decode to compute-bound prefill.`,`Ch 2`,`ch02/`,`var(--green)`],[`Attention intensity`,`Set the sequence length and head size, and see why decode attention stays memory-bound.`,`Ch 2`,`ch02/`,`var(--green)`]];
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))||null}catch(e){return null}};
+const prog=c=>{if(!c.key)return null;const S=read(c.key)||{ans:{},fin:{}};let a=0,ok=0;for(const[k,v]of Object.entries(S.ans||{}))if(c.ids.includes(k.split(':')[0])){a++;if(v.ok)ok++}const f=c.ids.filter(i=>(S.fin||{})[i]).length;return{a,ok,f,n:c.ids.length}};
+
+document.getElementById('line').innerHTML=C.map(c=>{const p=prog(c),live=!!c.href;
+ const meta=live?`<div class="meta"><span>${p.f}/${p.n} stations</span><span>${p.ok}/${c.q} correct</span><span class="bar" aria-hidden="true"><b style="width:${Math.round(p.f/p.n*100)}%"></b></span></div><span class="open">${p.f?'Continue':'Open workbook'} →</span>`:'';
+ const tag=live?`<span class="tag on">Workbook ready</span>`:`<span class="tag off">Coming</span>`;
+ const inner=`<span class="rail"><span class="dot">${live?c.n:''}</span></span><div class="body"><h3>Chapter ${c.n}: ${c.t}${tag}</h3><p class="secs">${c.s}</p>${meta}</div>`;
+ return live?`<a class="ch live" style="--c:${c.c}" href="${c.href}">${inner}</a>`:`<div class="ch" style="--c:${c.c}">${inner}</div>`}).join('');
+
+document.getElementById('labs').innerHTML=LABS.map(l=>`<div class="lab" style="--c:${l[4]}"><h3>${l[0]}</h3><p>${l[1]}</p><a href="${l[3]}">${l[2]} workbook →</a></div>`).join('');
+
+let tq=0,tok=0,tf=0,tn=0;const seen=new Set();
+C.forEach(c=>{if(!c.key)return;tq+=c.q;const p=prog(c);tok+=p.ok;tf+=p.f;tn+=p.n});
+const live=C.filter(c=>c.href).length;
+document.getElementById('stats').innerHTML=`<div><b>${live} of 8</b>chapters ready</div><div><b>${tn}</b>stations</div><div><b>${tq}</b>scored questions</div><div><b>${LABS.length}</b>labs</div>`+(tf?`<div><b>${tok}</b>you've answered correctly</div>`:'');
+const c2=read('ie-wb-ch02-v1'),c1=read('ie-wb-ch01-v1');
+if(c2&&c2.ans&&Object.keys(c2.ans).length){const g=document.getElementById('go');g.href='ch02/';g.textContent='Continue Chapter 2 →'}
+else if(c1&&c1.ans&&Object.keys(c1.ans).length){document.getElementById('go').textContent='Continue Chapters 0–1 →'}
+
+/* route map */
+const svg=document.getElementById('route');
+const st=[0,1,2,3,4,5,6,7].map(i=>[70+i*123,i%2?92:178]);
+const cols=['#0a5cff','#e6261f','#00a05a','#ffb400','#0a5cff','#e6261f','#00a05a','#ffb400'];
+svg.innerHTML= st.slice(0,-1).map((s,i)=>{const a=s,b=st[i+1];return`<path d="${pathBetween(a,b)}" fill="none" stroke="${cols[i]}" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>`}).join('')+
+ st.map((s,i)=>{const c=C[i],live=!!c.href;return`<a href="${live?c.href:'#chapters'}" aria-label="Chapter ${c.n}: ${c.t}"><circle cx="${s[0]}" cy="${s[1]}" r="${live?30:22}" fill="${live?'#fff':'#0b0d12'}" stroke="${live?'#0b0d12':cols[i]}" stroke-width="${live?0:8}"/>${live?`<circle cx="${s[0]}" cy="${s[1]}" r="30" fill="none" stroke="${cols[i]}" stroke-width="8"/>`:''}<text x="${s[0]}" y="${s[1]+10}" text-anchor="middle" font-size="${live?28:22}" font-weight="800" fill="${live?'#0b0d12':'#ffffffaa'}">${c.n}</text><text class="rl" x="${s[0]}" y="${s[1]<150?s[1]-46:s[1]+60}" text-anchor="middle" font-size="24" font-weight="700" fill="#fff" opacity="${live?1:.6}">${c.t}</text></a>`}).join('');
+function pathBetween(a,b){if(a[1]===b[1])return`M${a} L${b}`;const dy=b[1]-a[1],dx=b[0]-a[0];const run=Math.abs(dy);if(Math.abs(dx)<=run)return`M${a} L${b}`;const mid=a[0]+(dx-run)/2;return`M${a} L${mid},${a[1]} L${mid+run},${b[1]} L${b}`}
+}
+</script>
+</body>
+</html>
