@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inference Engineering · Ch 2 workbook</title>
+<meta name="claude:search" content="An interactive study workbook for Chapter 2 (Models) of the book Inference Engineering: neural network basics, tokens and sampling, transformer blocks, attention, Mixture of Experts, diffusion image and video models, roofline bottlenecks and attention optimizations. Learners move station by station along a metro-map route through short reads, quizzes, matching, sorting and calculation exercises, three labs (token sampling, roofline, attention intensity) and flashcards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0b0b0c,#eef1f5);--mut:light-dark(#5b6170,#9aa3b2);--line:light-dark(#e3e6eb,#29303b);--card:light-dark(#fff,#151a22);--soft:light-dark(#f3f5f8,#1a2029);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--okbg:light-dark(#e7f6ee,#0f2a1d);--badbg:light-dark(#fdecea,#2e1513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap" style="padding-top:40px"><h1 style="font-size:40px;font-weight:800">Inference Engineering · Chapter 2</h1><p>Loading the workbook…</p></div></div>
+
+<style>
+.top{background:light-dark(#0b0b0c,#1a2029);color:#fff;padding:36px 0 30px}
+.top h1{font-size:clamp(32px,6vw,50px);font-weight:800;letter-spacing:-.01em}
+.top p{margin:10px 0 0;max-width:60ch;opacity:.8}
+.top .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+.big{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--amber);color:#111;font-weight:700}
+.stat{font-size:15px;opacity:.85}
+.stat b{font-size:22px;margin-right:4px}
+.map{padding:26px 0 60px}
+.st,.ln{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.st{min-height:76px;border:0;background:none;width:100%;text-align:left;padding:0;border-radius:12px}
+.st:hover .tx b{text-decoration:underline}
+.rail{position:relative;align-self:stretch;display:grid;place-items:center}
+.rail::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:10px;margin-left:-5px;background:var(--c)}
+.first .rail::before{top:50%}.last .rail::before{bottom:50%}
+.dot{position:relative;width:26px;height:26px;border-radius:50%;background:var(--bg);border:6px solid var(--c);display:grid;place-items:center}
+.dot.done{background:var(--c)}
+.dot.done::after{content:"";width:7px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.ix{position:relative;width:40px;height:40px;border-radius:12px;background:var(--bg);border:5px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:16px}
+.ln{min-height:64px}
+.ln h2{font-size:22px;font-weight:800}
+.ln small{display:block;color:var(--mut);font-size:14px}
+.tx b{display:block;font-size:18px;font-weight:700;line-height:1.25}
+.tx small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.sc{font-weight:700;font-size:15px;padding:4px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.sc.full{background:var(--okbg);color:var(--green)}
+.note{color:var(--mut);font-size:14px;margin-top:18px}
+</style>
+
+<style>
+.lh{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.lh .wrap{display:flex;gap:12px;align-items:center;padding-top:10px;padding-bottom:10px}
+.back{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:none;font-weight:600;flex:none}
+.lh small{display:block;color:var(--mut);font-size:13px}
+.lh b{display:block;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog{display:flex;gap:3px;padding-bottom:10px}
+.prog i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.prog i.seen{background:var(--mut);opacity:.45}.prog i.ok{background:var(--green)}.prog i.bad{background:var(--red)}
+.prog i.cur{outline:2px solid var(--ink);outline-offset:1px}
+.card{padding-top:26px;padding-bottom:130px}
+.kick{font-size:14px;font-weight:700;color:var(--c);margin:0 0 8px}
+.card h2{font-size:clamp(26px,4.6vw,36px);font-weight:800;margin-bottom:14px}
+.q{font-size:19px;font-weight:600;line-height:1.4;margin:0 0 16px}
+.prose p,.prose li{max-width:66ch}
+.prose ul{padding-left:20px}.prose li{margin:6px 0}
+.prose table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+.prose td,.prose th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.prose th{font-weight:700}
+.ref{color:var(--mut);font-size:14px;margin-top:18px}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--card);line-height:1.4}
+.opt.sel{border-color:var(--ink)}
+.opt.ok{border-color:var(--green);background:var(--okbg)}
+.opt.bad{border-color:var(--red);background:var(--badbg)}
+.opt.miss{border-color:var(--green);border-style:dashed}
+.opt:disabled{cursor:default;color:inherit}
+.hint{color:var(--mut);font-size:14px;margin:-8px 0 14px}
+.mrow,.srow,.orow{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mrow{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+@media(max-width:560px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.mrow span,.srow span{font-weight:600}
+select,input[type=text],textarea{width:100%;min-height:46px;padding:10px 12px;font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:120px;resize:vertical}
+.mk{font-size:14px;font-weight:600}
+.mk.ok{color:var(--green)}.mk.bad{color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.seg button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button.ok{background:var(--green);border-color:var(--green);color:#fff}
+.seg button.bad{background:var(--red);border-color:var(--red);color:#fff}
+.orow{grid-template-columns:32px minmax(0,1fr) auto;align-items:center}
+.orow em{font-style:normal;font-weight:800;font-size:20px;color:var(--c)}
+.ud{display:flex;gap:6px}
+.ud button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:18px}
+.ud button:disabled{opacity:.3}
+.num{display:flex;gap:10px;align-items:center;max-width:360px}
+.num span{font-weight:600;white-space:nowrap}
+.fb{margin-top:20px;padding:16px;border-radius:12px;border-left:6px solid}
+.fb.ok{background:var(--okbg);border-color:var(--green)}
+.fb.bad{background:var(--badbg);border-color:var(--red)}
+.fb p{margin:6px 0 0}
+.fb ol{margin:8px 0 0;padding-left:22px}
+.link{background:none;border:0;padding:0;margin-top:10px;font-weight:700;text-decoration:underline;min-height:44px}
+.model{margin-top:16px;padding:16px;border-radius:12px;background:var(--soft)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.nav .wrap{display:flex;align-items:center;gap:12px}
+.nav span{flex:1;text-align:center;color:var(--mut);font-size:14px}
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:none;font-weight:700}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri:disabled{opacity:.35;cursor:default}
+</style>
+
+<style>
+.lab{display:grid;gap:14px}
+.lab label{display:grid;gap:4px;font-weight:600}
+.lab output{font-weight:800;color:var(--c)}
+input[type=range]{width:100%;height:44px;accent-color:var(--c)}
+.calc{display:flex;flex-wrap:wrap;gap:8px}
+.calc div{padding:10px 14px;border-radius:10px;background:var(--soft);font-size:14px}
+.calc b{display:block;font-size:22px}
+.screen{background:#0b0d12;color:#e9edf3;border-radius:14px;padding:16px;min-height:170px;font-size:16px}
+.screen .bar{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#9aa3b2;margin-bottom:10px}
+.screen p{margin:0}
+.cur{display:inline-block;width:9px;height:1.1em;vertical-align:-3px;background:var(--amber);animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+.chip i{width:14px;height:4px;border-radius:2px}
+.chip b{font-size:18px}
+.pbar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.pbar span{font-weight:600}.pbar em{font-style:normal;font-weight:700;text-align:right}
+.trk{position:relative;height:18px;border-radius:6px;background:var(--soft)}
+.trk i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .2s}
+.trk .raw{background:var(--c);opacity:.22}.trk .fin{background:var(--c)}
+.hub{display:inline-block;color:#fff;opacity:.8;margin-bottom:14px;font-weight:600}
+svg.hist{width:100%;height:220px;display:block}
+.deck{display:grid;gap:12px}
+.fc{min-height:220px;border-radius:16px;border:3px solid var(--c);background:var(--card);padding:24px;display:grid;place-items:center;text-align:center;font-size:20px;line-height:1.45}
+.fc.back{background:var(--soft);font-size:17px}
+.fc small{display:block;color:var(--mut);font-size:13px;margin-bottom:8px}
+.dk{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.score{font-size:clamp(48px,10vw,72px);font-weight:800;line-height:1;color:var(--c)}
+.miss li{margin:6px 0}
+</style>
+
+<script>
+const CH={ls:`ie-wb-ch02-v1`,title:`Inference Engineering · Ch 2 workbook`,h:`How models actually run`,p:`An interactive workbook for <i>Inference Engineering</i> by Philip Kiely, covering Chapter 2 (Models): neural networks, the LLM inference loop, attention, Mixture of Experts, image and video generation, bottlenecks and attention optimizations. Eleven stations with three hands-on labs.`,next:`Come back to it before you start Chapter 3 (Hardware).`};
+const LINES={0:{n:`Part A`,b:`A`,t:`Neural networks and LLMs`,c:`var(--blue)`},1:{n:`Part B`,b:`B`,t:`Image and video models`,c:`var(--green)`},2:{n:`Part C`,b:`C`,t:`Bottlenecks and attention`,c:`var(--red)`},3:{n:`Capstone`,b:`★`,t:`Put it all together`,c:`var(--amber)`}};
+const L=[
+{id:`m1`,ln:0,title:`Neural network building blocks`,ref:`Ch 2 intro, §2.1 · pp. 41–46`,steps:[
+{t:`learn`,h:`From perceptrons to transformers`,ref:`Ch 2 intro, pp. 41–42`,b:`<p>Inference engineering means making models faster, cheaper and more reliable <b>without losing the quality</b> that makes them worth running. Both halves of that need an intuition for what happens inside the model.</p><p>The short history: perceptrons in the 1950s; multi-layer perceptrons trained with back-propagation; deep networks in the 2000s; AlexNet in 2012 showing deep learning on GPUs works; then the <b>transformer</b> in 2017 ("Attention Is All You Need"). A transformer is a neural network with an attention mechanism that learns how the parts of a sequence relate.</p><p>Transformers power every modality, from embeddings to voice to images and video. They come in two main styles:</p><ul><li><b>Autoregressive token generation</b>: start from a token sequence and predict the most likely next token. This is how LLMs work.</li><li><b>Iterative denoising</b>: start from random noise and refine it toward the most likely output (diffusion). This is how image models work.</li></ul>`},
+{t:`sort`,q:`Which generation style does each description fit?`,bk:[`Autoregressive`,`Denoising`],items:[[`Predicts the next token from all previous ones`,0],[`Starts from random noise`,1],[`The output grows one piece at a time`,0],[`Refines the whole output over many steps`,1],[`How a chat LLM writes a reply`,0],[`How a diffusion model paints an image`,1]],why:`Autoregressive models extend a sequence piece by piece. Denoising models refine an entire output at once, many times over.`},
+{t:`learn`,h:`Nodes, layers and hidden states`,ref:`§2.1, pp. 42–44`,b:`<p>A <b>node</b> (neuron) takes an input, multiplies it by weights, adds a bias and returns the result. Nodes in a <b>layer</b> work independently. The "network" is the connections between layers: each layer reads the previous layer's output.</p><ul><li><b>Input layer</b>: takes in the input.</li><li><b>Hidden layers</b>: transform it step by step. Their outputs are called <b>hidden states</b>.</li><li><b>Output layer</b>: returns the prediction.</li></ul><p>LLMs have dozens to hundreds of layers. Hidden states are one kind of internal representation, and their size (<b>dimensionality</b>) matters. For text, the representation <i>expands</i> chunks of text into vectors of hundreds or thousands of numbers. For images, it <i>compresses</i> millions of pixels into something manageable.</p><p>An <b>encoder</b> builds an internal representation from the input. A <b>decoder</b> uses a representation to generate output. Networks can be combined:</p><table><tr><th>Design</th><th>Example</th></tr><tr><td>Decoder-only</td><td>Modern LLMs</td></tr><tr><td>Encoder-only</td><td>BERT-family text embedding models (now fairly rare)</td></tr><tr><td>Encoder-decoder</td><td>Whisper: encodes audio, decodes text tokens</td></tr></table>`},
+{t:`match`,q:`Match each model to its design.`,pairs:[[`A modern chat LLM`,`Decoder-only`],[`A classic BERT embedding model`,`Encoder-only`],[`Whisper speech-to-text`,`Encoder-decoder`]],why:`Whisper is the book's example of a model that encodes one modality (audio) and decodes another (text).`},
+{t:`mcq`,q:`How does the internal representation's size usually compare with the raw input, for text and for images?`,o:[`Text: expanded into large vectors. Images: compressed from millions of pixels`,`Both are compressed`,`Both are expanded`,`Text: compressed. Images: expanded`],a:0,why:`Text is enriched with meaning (more dimensions per chunk). Images are far too big at pixel level, so they're compressed.`},
+{t:`learn`,h:`Matmul, and why activation functions exist`,ref:`§2.1.1–2.1.2, pp. 44–46`,b:`<p>The core operation is the <b>matrix multiplication (matmul)</b>. A <b>linear layer</b> computes <b>y = Wx + b</b>: the input vector x times a weight matrix W, plus a bias vector b. Training sets W and b.</p><p>The catch is that matmuls compose. Multiplying by two matrices in a row is the same as multiplying by their product, so a stack of purely linear layers <b>collapses into a single layer</b>, and depth buys you nothing.</p><p><b>Activation functions</b> sit between layers to break that linearity. They must be:</p><ul><li><b>Non-linear</b>, so the layers don't collapse.</li><li><b>(Mostly) differentiable</b>, so back-propagation can train through them.</li></ul><p><b>ReLU</b> is the simplest: return x if x &gt; 0, otherwise 0. SiLU, Swish and SwiGLU follow the same idea: push negative values to (near) zero and keep positive values. All are fast to run and easy to train.</p>`},
+{t:`num`,q:`A linear layer has W = [[1, 2], [0, 1]], x = [3, 1] and b = [1, −1]. What is the first value of y = Wx + b?`,a:6,tol:0,unit:``,why:`First row of W times x: 1·3 + 2·1 = 5, plus bias 1, gives 6. (The second value is 0·3 + 1·1 − 1 = 0.)`},
+{t:`num`,q:`Apply ReLU to [−2, 0.5, 3, −0.1]. What is the sum of the outputs?`,a:3.5,tol:0.001,unit:``,why:`ReLU gives [0, 0.5, 3, 0]. Negatives become 0 and positives pass through, so the sum is 3.5.`},
+{t:`num`,q:`How many parameters does a linear layer have if it maps a 4,096-dim input to a 4,096-dim output, including the bias?`,a:16781312,tol:0,unit:`parameters`,why:`The weight matrix is 4,096 × 4,096 = 16,777,216, plus 4,096 bias values, for 16,781,312 in total. A single layer has ~17M parameters, which is why linear layers dominate model size.`},
+{t:`mcq`,q:`What would happen to a 50-layer network with no activation functions?`,o:[`It would be mathematically equivalent to a single linear layer`,`It would train faster and be more accurate`,`It would become a Mixture of Experts model`,`It would no longer need weights`],a:0,why:`Composed matmuls multiply out into a single matrix, so all that depth would add nothing.`}
+]},
+{id:`m2`,ln:0,title:`Tokens and the inference loop`,ref:`§2.2 · pp. 46–49`,steps:[
+{t:`learn`,h:`Tokens, vocabularies and sequences`,ref:`§2.2, pp. 46–47`,b:`<p>LLMs generate <b>one token at a time</b>, each based on every token before it. A token is a number that stands for a chunk of text. With <b>subword tokenization</b>, a common word is one token and a rarer word is split into several.</p><p>A <b>tokenizer</b> is not a neural network. It's a plain mapping between strings and token IDs. The full mapping is the <b>vocabulary</b>, usually 100,000+ entries, and it differs between models. Fewer tokens for the same output means faster inference end to end. Speech models extend the vocabulary so tokens can represent audio.</p><p>A request involves two or three sequences:</p><ul><li><b>Input</b>: prompt, chat history, context, function definitions.</li><li><b>Reasoning</b> (reasoning models only): intermediate "thinking" tokens.</li><li><b>Output</b>: the response.</li></ul><p>Together they must fit in the <b>context window</b>. <code>max_tokens</code> can cap the output further.</p><p>Chat turns, roles, tool signatures and sometimes images all have to become one sequence. The model's <b>chat template</b> does this, and it must be implemented exactly right in the engine. Tokenizing with the chat template applied is <b>step zero</b> of inference.</p>`},
+{t:`num`,q:`A model has a 128,000-token context window. A request has a 100,000-token input and uses 20,000 reasoning tokens. What's the most output it can produce, in tokens?`,a:8000,tol:0,unit:`tokens`,why:`Input + reasoning + output must fit in the window: 128,000 − 100,000 − 20,000 = 8,000. A lower max_tokens would cut it further.`},
+{t:`mcq`,q:`Which statement about tokenizers is true?`,o:[`A tokenizer is a simple mapping between strings and token IDs, with no neural network involved`,`All models share one universal tokenizer`,`Tokenizers run on the GPU as part of the transformer`,`More tokens for the same text means faster inference`],a:0,why:`Tokenizers are lookup schemes that vary by model. A more efficient tokenizer means fewer tokens, and fewer tokens means faster end-to-end inference.`},
+{t:`learn`,h:`Prefill, decode and picking the next token`,ref:`§2.2, pp. 47–49`,b:`<p>After step zero there are two phases:</p><ul><li><b>Prefill</b>: process the whole input, compute attention for every input token, and store the results in the <b>KV cache</b>.</li><li><b>Decode</b>: run forward passes, each producing one new token.</li></ul><p>A forward pass outputs a vector, not a token. The output layer produces <b>logits</b>, one per vocabulary entry. Normalized, they become a probability for every possible next token. The token is then picked by weighted random choice, and you can steer that choice:</p><ul><li><b>Temperature</b>: rescales the logits before normalization. Lower means more predictable.</li><li><b>Top-k</b>: keep the k most likely tokens and renormalize.</li><li><b>Top-p</b>: keep the smallest set whose probabilities add up to p.</li></ul><p>Temperature 0 or top-k 1 makes the choice <b>deterministic</b> (always the top token). For structured output like JSON, tools such as <b>logit biasing</b> act after each pass. They're vital for tool use and must be implemented correctly.</p><p>The loop runs until the model emits a <b>stop token</b>, or the context or max_tokens limit is hit. Prefill and decode use almost all the time and compute.</p>`},
+{t:`lab`,kind:`samp`,h:`Lab: steer the next token`,q:`These are made-up logits for the next token after "The capital of France is". Move temperature, top-k and top-p, then sample 20 times. The faded bar is the probability after temperature, and the solid bar is what's left after the top-k and top-p cuts.`},
+{t:`order`,q:`Put one LLM request in order.`,items:[`Apply the chat template and tokenize the input`,`Prefill: process the input and build the KV cache`,`A decode forward pass outputs a logit for every vocabulary token`,`Normalize the logits and sample one token (temperature, top-k, top-p)`,`Repeat decode until the stop token or a length limit`]},
+{t:`num`,q:`With top-p = 0.9 and next-token probabilities 0.50, 0.30, 0.15 and 0.05, how many tokens stay in the candidate set?`,a:3,tol:0,unit:`tokens`,why:`Add from the top: 0.50, then 0.80 (still below 0.9), then 0.95. Three tokens is the smallest set that reaches 0.9.`},
+{t:`num`,q:`A model's vocabulary has 151,936 entries. How many logits does each decode forward pass output?`,a:151936,tol:0,unit:`logits`,why:`The logit vector has one entry per vocabulary token, so 151,936.`},
+{t:`mcq`,q:`You need the same output every time for a given prompt. Which setting gets you there?`,o:[`Temperature 0 (or top-k 1)`,`Temperature 2`,`Top-p 1.0`,`A larger max_tokens`],a:0,why:`Both always pick the highest-probability token, which removes the randomness from sampling.`},
+{t:`mcq`,q:`An agent's tool calls sometimes come back as malformed JSON. Which mechanism from this section addresses that most directly?`,o:[`Structured-output tools like logit biasing, applied after each forward pass`,`A bigger context window`,`A different tokenizer vocabulary`,`More prefill compute`],a:0,why:`Constraining the logits at every step keeps the output valid against the schema. The book stresses that this must be implemented correctly for good tool use.`}
+]},
+{id:`m3`,ln:0,title:`Architecture and transformer blocks`,ref:`§2.2.1–2.2.2 · pp. 49–52`,steps:[
+{t:`learn`,h:`Read a model's architecture from config.json`,ref:`§2.2.1, pp. 49–50`,b:`<p>Every Hugging Face LLM ships a <code>config.json</code>: a few dozen lines describing its architecture, the set of design decisions about each component's type and shape. One architecture can cover:</p><ul><li><b>Several sizes</b>, like Llama 8B and 70B.</li><li><b>Several variants</b>, like base and instruct.</li><li><b>Unlimited fine-tunes</b>. LoRA changes behaviour, not architecture.</li></ul><p>This matters because <b>engine support follows architecture</b>. Optimize one deployment of an architecture well, and other models with that architecture get the same speed-ups.</p><p>How to read <code>Qwen3MoeForCausalLM</code>:</p><table><tr><td><b>Qwen</b></td><td>Model family (brand)</td></tr><tr><td><b>3</b></td><td>Major architecture version within the family</td></tr><tr><td><b>Moe</b></td><td>Mixture of Experts</td></tr><tr><td><b>CausalLM</b></td><td>Causal language model: predicts the next token from earlier tokens only</td></tr></table><p>A <b>masked</b> language model, by contrast, fills in a blank using context on both sides. Every generative LLM today is causal.</p>`},
+{t:`match`,q:`Break down the architecture name Llama4MoeForCausalLM (a made-up example in the same format).`,pairs:[[`Llama`,`Model family`],[`4`,`Major architecture version`],[`Moe`,`Mixture of Experts design`],[`CausalLM`,`Predicts each token from earlier tokens only`]],why:`The naming pattern is family, version, special design, then task type.`},
+{t:`sort`,q:`Would each one reuse the same optimized deployment work as Qwen3-8B (dense)?`,bk:[`Same arch`,`Different`],items:[[`Qwen3-8B-Instruct (the instruct variant)`,0],[`A LoRA fine-tune of Qwen3-8B`,0],[`A full fine-tune of Qwen3-8B on legal text`,0],[`Qwen2.5-7B (an older major version)`,1],[`Qwen3-235B-A22B (a MoE model)`,1]],why:`Variants and fine-tunes keep the architecture. A different major version or a switch to MoE changes it.`},
+{t:`learn`,h:`Inside the stack: transformer blocks`,ref:`§2.2.2, pp. 50–52`,b:`<p>An LLM is a stack of three kinds of layers:</p><ul><li><b>Embedding layer</b> (input): tokens in, embeddings out.</li><li><b>Transformer blocks</b> (hidden): dozens to hundreds of them.</li><li><b>LM head</b> (output): turns the final hidden state into one logit per vocabulary token.</li></ul><p>Each block contains <b>attention</b>, a <b>feed-forward network</b> (a multi-layer perceptron) and <b>normalization</b>.</p><table><tr><th>Sublayer</th><th>Share of weights</th></tr><tr><td>Feed-forward (linear)</td><td>The majority</td></tr><tr><td>Attention</td><td>The second largest</td></tr><tr><td>Normalization, activations</td><td>A rounding error</td></tr></table><p>The linear layers hold most of the weights, but <b>attention is the harder operation</b> to make fast.</p>`},
+{t:`order`,q:`Order the path a token takes through an LLM.`,items:[`Embedding layer turns the token into a vector`,`Transformer blocks (attention, feed-forward, normalization), repeated many times`,`LM head turns the final hidden state into logits`,`Sampling picks the next token from the logits`]},
+{t:`mcq`,q:`Which part of a transformer holds most of the trainable weights?`,o:[`The feed-forward (linear) sublayers`,`The attention sublayers`,`Normalization layers`,`The tokenizer`],a:0,why:`Feed-forward MLPs hold the majority and attention is second. Attention is still the harder operation for inference.`},
+{t:`mcq`,q:`What separates a causal language model from a masked one?`,o:[`Causal predicts from earlier tokens only. Masked fills a blank using context on both sides`,`Causal models can't be fine-tuned`,`Masked models are always larger`,`Causal models don't use attention`],a:0,why:`All of today's generative LLMs are causal. Masked models (like BERT-style) look in both directions.`}
+]},
+{id:`m4`,ln:0,title:`Attention and Mixture of Experts`,ref:`§2.2.3–2.2.4 · pp. 52–54`,steps:[
+{t:`learn`,h:`Attention: relating every token to the rest`,ref:`§2.2.3, pp. 52–53`,b:`<p>Attention lets a model connect tokens, like working out that "it" in a sentence refers to "writing a book". The standard form is <b>scaled dot-product attention</b>, with three inputs:</p><ul><li><b>Q (queries)</b>: the token currently being generated or updated.</li><li><b>K (keys)</b>: representations of all the earlier tokens.</li><li><b>V (values)</b>: the attention values for those earlier tokens.</li></ul><p>Attention is <b>multi-head</b>: several attention operations run in parallel in the same sublayer, and each can track a different relationship (subject–verb agreement, what a pronoun refers to).</p><ul><li><b>Self-attention</b>: Q, K and V come from the same sequence. LLMs use this, with a <b>causal mask</b> so a token can't look ahead.</li><li><b>Cross-attention</b>: Q comes from a different sequence than K and V, for example an image being generated attending to its text prompt.</li></ul><p>Comparing each token with every earlier token is <b>quadratic</b> in sequence length. In practice the <b>KV cache</b> makes it linear: it stores keys and values for earlier tokens so they're looked up instead of recomputed. It's built in prefill, used and grown in decode, and lives in GPU memory.</p>`},
+{t:`match`,q:`Match each attention input to its role.`,pairs:[[`Q`,`The token currently being generated or updated`],[`K`,`Representations of all earlier tokens`],[`V`,`Attention values carried for those earlier tokens`]],why:`The current token's query is compared against every key, and the results weight the values.`},
+{t:`sort`,q:`Self-attention or cross-attention?`,bk:[`Self`,`Cross`],items:[[`A chat LLM relating each new token to its own earlier tokens`,0],[`An image model attending to the text prompt while it denoises`,1],[`Q, K and V all come from one sequence`,0],[`Q conditioned on an external sequence`,1]],why:`Cross-attention brings in outside information. LLM decoding uses masked self-attention.`},
+{t:`mcq`,q:`Why does attention behave linearly rather than quadratically during decode in practice?`,o:[`The KV cache stores earlier keys and values, so they aren't recomputed for each new token`,`Multi-head attention splits the work across heads`,`The causal mask skips half the tokens`,`Normalization removes most of the tokens`],a:0,why:`Each new token computes its own Q, K and V and looks up the rest from the cache.`},
+{t:`learn`,h:`Mixture of Experts: sparse linear layers`,ref:`§2.2.4, pp. 53–54`,b:`<p>Dense networks keep more information, while sparse ones need less compute and memory. <b>Mixture of Experts (MoE)</b> makes the big linear layers sparse. Instead of one giant matrix there are many small ones (<b>experts</b>), and a tiny <b>router</b> picks a few at <b>every layer, for every token</b>.</p><p>Take <b>Qwen3-235B-A22B</b>. It has 235B parameters in total, but only 22B are <b>active</b> per token. It has 128 experts, and the router chooses 8 of them at each of its 94 layers.</p><ul><li>For <b>single-request local inference</b>, MoE is very efficient.</li><li>In <b>batched production serving</b>, different requests pick different experts, so expect <b>almost all parameters to be active</b>. Expert Parallelism at large scale is how you get the sparsity back.</li><li>MoE is popular for <b>100B+</b> models, and some are as small as 20–30B. Below ~32B, and especially below 8B, <b>dense</b> models work well. A narrow domain model, like tab completion, is effectively one expert anyway.</li></ul>`},
+{t:`num`,q:`Qwen3-235B-A22B activates 22B of its 235B parameters per token. What percentage is that? Round to one decimal.`,a:9.4,tol:0.06,unit:`%`,why:`22 ÷ 235 ≈ 0.0936, or about 9.4%. That's for one request. A busy batched server touches nearly all the experts.`},
+{t:`num`,q:`With 8 experts picked at each of 94 layers, how many expert activations happen for one generated token?`,a:752,tol:0,unit:`activations`,why:`8 × 94 = 752. Routing happens at every layer for every token, so it's very fine-grained.`},
+{t:`mcq`,q:`Someone says: "A 235B MoE only uses 22B parameters, so on our busy batched server it needs the GPU memory of a 22B model." What's wrong?`,o:[`Under batching, different requests hit different experts, so nearly all 235B parameters must be in memory and are effectively active`,`Nothing. MoE models only load active experts`,`MoE models need less memory than their active parameters`,`The router has to be duplicated on every GPU`],a:0,why:`Sparsity helps a single request. At production batch sizes you plan for the full model, unless you use large-scale Expert Parallelism.`},
+{t:`sort`,q:`For each model, is a MoE or a dense architecture the more typical fit?`,bk:[`MoE`,`Dense`],items:[[`A 600B frontier general model`,0],[`A 3B tab-completion model`,1],[`An 8B on-device chat model`,1],[`A 235B open model served with Expert Parallelism`,0]],why:`MoE pays off at large sizes. Small models, and narrow domain models that are effectively one expert, do well dense.`}
+]},
+{id:`m5`,ln:1,title:`Image generation pipelines`,ref:`§2.3–2.3.1 · pp. 55–58`,steps:[
+{t:`learn`,h:`A pipeline, not one model`,ref:`§2.3, pp. 55–56`,b:`<p>Image models (Midjourney and Stable Diffusion, both from 2022) are <b>pipelines</b> of three core parts:</p><ul><li><b>Text encoder</b>: turns the prompt into conditioning the denoiser can use.</li><li><b>Denoising model</b>: the heart of it, which moves from noise to an image step by step.</li><li><b>VAE</b>: converts the result from latent space to pixel space.</li></ul><p>On top of that are <b>LoRAs</b> (light fine-tunes for style and quality) and <b>ControlNets</b> (edges and outlines that steer shape and colour). Tools like ComfyUI wire all of this together.</p><p>Everything runs in <b>latent space</b>. A 1024×1024 image has over a million pixels, and the denoiser has to attend over the whole image at once, so pixel space is infeasible. A latent might be 128×128, about 1% as many values.</p><p>The latent starts as noise. Each step updates the <b>entire</b> latent, unlike an LLM producing one token. Most models take <b>30–50 steps</b>, and each step runs <b>two forward passes</b>, with and without the prompt, blended by the guidance scale. So 50 steps means 100 passes.</p><p>Key request arguments: prompt, negative prompt, number of steps, guidance scale (around 4), and image size from a fixed menu.</p>`},
+{t:`order`,q:`Order a text-to-image request.`,items:[`Text encoder turns the prompt into conditioning`,`Latent space is initialized with random noise`,`The denoiser refines the whole latent over 30–50 steps (two passes each)`,`The VAE decodes the latent into pixels`]},
+{t:`num`,q:`A model runs 40 denoising steps with guidance (with and without the prompt each step). How many forward passes per image?`,a:80,tol:0,unit:`passes`,why:`Two passes per step × 40 steps = 80. That's why image generation is so heavy compared with its parameter count.`},
+{t:`num`,q:`A 1024×1024 image is represented by a 128×128 latent. How many times fewer values does the latent hold (per channel)?`,a:64,tol:0,unit:`×`,why:`1,048,576 ÷ 16,384 = 64. Attention over the latent is feasible, while attention over raw pixels wouldn't be.`},
+{t:`match`,q:`Match each request argument to what it controls.`,pairs:[[`Negative prompt`,`Styles or objects to keep out of the image`],[`Number of steps`,`Speed vs. quality trade-off`],[`Guidance scale`,`Creativity vs. sticking to the prompt`],[`Image size`,`A resolution and aspect ratio from a fixed menu`]],why:`These are set per request, so they're product levers as well as performance levers.`},
+{t:`learn`,h:`Diffusion transformers, SDXL to Qwen Image`,ref:`§2.3.1, pp. 57–58`,b:`<p>Modern image models use <b>diffusion transformers</b>. They're very close to LLM transformers but work on image data in <b>patches</b> (2×2 or 4×4 pixels embedded into latent space) instead of text tokens.</p><p><b>SDXL</b> is a clean example: a text encoder, two denoisers (a <b>base</b> model that goes from noise to a coherent image, and a <b>refiner</b> that adds detail and prompt adherence), and a VAE. Newer models keep the same shape with bigger parts:</p><table><tr><th>Component</th><th>SDXL (2023)</th><th>Qwen Image (2025)</th></tr><tr><td>Text encoder</td><td>CLIP-based</td><td>Qwen 2.5 VL (7B)</td></tr><tr><td>Denoiser</td><td>&lt;4B</td><td>20B</td></tr><tr><td>VAE</td><td>Single encoding</td><td>Dual encoding</td></tr></table><p>Legible text and realistic faces came from replacing small NLP encoders with full LLMs and scaling the denoiser ~5×. That costs more compute, and better GPUs alone won't cover it.</p><p>The research frontier is <b>LLM-style image models</b> (HunyuanImage-3.0). Anything you can tokenize can be modelled as an LLM, which gives variable-length output and one forward pass per token instead of up to 100 passes per image.</p>`},
+{t:`mcq`,q:`What mainly gave modern image models legible text and realistic faces?`,o:[`Full LLMs as text encoders, plus denoisers about five times larger`,`More denoising steps`,`Working in pixel space instead of latent space`,`Dropping the VAE`],a:0,why:`Bigger, smarter parts throughout the same pipeline shape. The cost is more compute.`},
+{t:`mcq`,q:`In SDXL, how do the base and refiner models split the work?`,o:[`The base goes from noise to a coherent image, and the refiner adds detail and prompt adherence`,`The base encodes text and the refiner decodes pixels`,`They run the same task in parallel for speed`,`The refiner handles negative prompts only`],a:0,why:`Two denoisers trained for different stages of the same job.`}
+]},
+{id:`m6`,ln:1,title:`Few-step models and video`,ref:`§2.3.2–2.3.3 · pp. 59–61`,steps:[
+{t:`learn`,h:`Fewer steps instead of faster steps`,ref:`§2.3.2, p. 59`,b:`<p>The 30–50 denoising steps are the main cost. <b>Few-step models</b> make good images in <b>8 or fewer</b> steps. They're 80–90% faster out of the box, with noticeably lower quality. There are two ways to build them:</p><ul><li><b>Latent consistency</b>: train the model to predict the target latent directly, then repeat that prediction 2–4 times to improve quality.</li><li><b>Distillation</b> (adversarial and/or progressive): train a small model to imitate a large one in fewer steps. This is the more common method, and the community often releases distills of new models like FLUX and Qwen Image.</li></ul><p>Use them when latency matters more than quality, for example in <b>real-time generative filters</b>.</p>`},
+{t:`sort`,q:`Latent consistency or distillation?`,bk:[`Latent consist.`,`Distillation`],items:[[`Predicts the target latent directly, repeated 2–4 times`,0],[`A small model imitates a larger one in fewer steps`,1],[`Adversarial or progressive training`,1],[`The more common method today`,1]],why:`Both cut the number of steps. Distillation is what the open community usually releases.`},
+{t:`mcq`,q:`Which product most clearly calls for a few-step model?`,o:[`A live camera filter that restyles video at interactive speed`,`A print-quality poster generator`,`An offline batch job rendering catalogue hero images`,`A medical imaging tool where detail is critical`],a:0,why:`Real-time use where some quality loss is fine is the book's example of where few-step models fit.`},
+{t:`learn`,h:`Video: images plus time`,ref:`§2.3.3, pp. 59–61`,b:`<p>Video models are image models, but <b>bigger</b>: 3–5× more parameters and 10–100× more information in latent space.</p><p>Generating <b>frame by frame</b> lets small errors pile up until the video falls apart. Modern models instead hold the <b>whole clip</b> in a latent with three dimensions, <b>X, Y and T</b>, and update every frame on every step, with each frame attending to all the others.</p><ul><li>Clips have a fixed number of frames, usually a few seconds.</li><li>The limit is <b>compute</b>: several seconds of inference for each second of video.</li><li>They usually run at <b>batch size 1</b>, with a full 8-GPU node on one request.</li><li>They still take about <b>50 steps</b>, but each step is far more expensive.</li></ul><p>Video today looks like LLMs did two years earlier:</p><table><tr><th>LLMs, late 2023</th><th>Video, late 2025</th></tr><tr><td>High TTFT, low TPS</td><td>Slow generation</td></tr><tr><td>Frequent hallucinations</td><td>Unrealistic physics</td></tr><tr><td>Maxed-out Ampere GPUs</td><td>Maxed-out Blackwell GPUs</td></tr><tr><td>Short context windows</td><td>Short clips</td></tr></table><p>Research is bringing back autoregressive ideas, such as <b>Self Forcing</b>, to get iterative generation without runaway error. Attention is still the biggest cost.</p>`},
+{t:`mcq`,q:`Why did video models move away from generating frame by frame?`,o:[`Small errors compound from frame to frame and the video falls apart`,`It needs too much GPU memory`,`VAEs can't decode single frames`,`It only works at batch size 1`],a:0,why:`Holding the whole clip in an X·Y·T latent lets every frame stay consistent with the others.`},
+{t:`match`,q:`Match each LLM limitation from late 2023 to its video-model counterpart from late 2025.`,pairs:[[`High TTFT, low TPS`,`Slow generation`],[`Frequent hallucinations`,`Unrealistic physics`],[`Short context windows`,`Short clips`],[`Maxed-out Ampere GPUs`,`Maxed-out Blackwell GPUs`]],why:`The book's point is that video is roughly where LLMs were two years earlier.`},
+{t:`num`,q:`Practice numbers: a model needs 8 seconds of inference per second of video. How many seconds does a 5-second clip take?`,a:40,tol:0,unit:`seconds`,why:`5 × 8 = 40 s, at batch size 1 on a full node. That's why video is so expensive to serve.`}
+]},
+{id:`m7`,ln:2,title:`Bottlenecks and the roofline`,ref:`§2.4–2.4.1 · pp. 61–63`,steps:[
+{t:`learn`,h:`Compute vs. memory bandwidth`,ref:`§2.4, pp. 61–62`,b:`<p>A GPU has two key resources:</p><ul><li><b>Compute</b>: floating-point operations per second.</li><li><b>Memory bandwidth</b>: bytes moved per second.</li></ul><p>Ideally neither waits on the other. In reality one is saturated while the other sits idle, and that's the <b>bottleneck</b>. Find it first. If an operation is limited by memory, more compute won't help, and the reverse is also true.</p><table><tr><th>Workload</th><th>Usually bound by</th></tr><tr><td>LLM prefill (building the KV cache)</td><td>Compute</td></tr><tr><td>LLM decode (generating tokens)</td><td>Memory bandwidth</td></tr><tr><td>Image and video generation</td><td>Compute</td></tr></table><p>Optimizing means easing the bottleneck. <b>Batching</b> makes decode less memory-bound, because one load of the weights now does work for many requests.</p>`},
+{t:`sort`,q:`What usually limits each workload?`,bk:[`Compute`,`Memory BW`],items:[[`LLM prefill on a long prompt`,0],[`LLM decode at batch size 1`,1],[`Diffusion image generation`,0],[`Video generation`,0],[`Streaming tokens to one chat user`,1]],why:`Prefill and media generation do lots of maths per byte. Decode reads all the weights for very little maths per token.`},
+{t:`learn`,h:`Ops:byte ratio and arithmetic intensity`,ref:`§2.4.1, pp. 62–63`,b:`<p>A GPU's <b>ops:byte ratio</b> is its compute divided by its bandwidth. An <b>H100</b> in FP16 does <b>989 TFLOPS</b> dense against <b>3.35 TB/s</b>, so <b>≈295</b>. To keep it balanced, a workload must do ~295 FLOPs for every byte it moves.</p><p>The workload's own ratio is its <b>arithmetic intensity</b>, measured over one function or algorithm:</p><p style="font-size:19px"><b>intensity = work ÷ memory traffic</b></p><p>A <b>roofline</b> chart plots performance against intensity. A diagonal <b>bandwidth ceiling</b> meets a flat <b>compute ceiling</b> at the ridge point, which is the ops:byte ratio.</p><ul><li>Intensity <b>below</b> the ridge: you're on the diagonal, so <b>memory-bound</b>.</li><li>Intensity <b>above</b> the ridge: you're on the flat roof, so <b>compute-bound</b>.</li></ul>`},
+{t:`lab`,kind:`roof`,h:`Lab: walk along the roofline`,q:`Move the arithmetic intensity, or tap a preset, and see how much of the H100's 989 TFLOPS you can actually reach.`},
+{t:`num`,q:`Using the book's H100 numbers (989 TFLOPS FP16 dense, 3.35 TB/s), what is the ops:byte ratio? Round to a whole number.`,a:295,tol:1,unit:`FLOPs per byte`,why:`989 × 10¹² ÷ 3.35 × 10¹² ≈ 295.`},
+{t:`num`,q:`Practice numbers: a GPU does 2,250 TFLOPS against 8 TB/s. What is its ops:byte ratio? Round to a whole number.`,a:281,tol:1,unit:`FLOPs per byte`,why:`2,250 ÷ 8 ≈ 281. A faster GPU doesn't always raise the ridge point. Compute and bandwidth often grow together.`},
+{t:`mcq`,q:`A kernel has an arithmetic intensity of 50 on an H100 (ridge ≈ 295). What follows?`,o:[`It's memory-bound, so faster arithmetic won't speed it up`,`It's compute-bound, so a faster kernel will help`,`It's perfectly balanced`,`You can't tell without the model size`],a:0,why:`50 is below 295, so the kernel sits on the bandwidth diagonal. Moving fewer bytes, or doing more work per byte, is what helps.`},
+{t:`mcq`,q:`Why does batching help LLM decode?`,o:[`One load of the weights serves many requests, so work per byte goes up`,`It lowers the GPU's ops:byte ratio`,`It removes the KV cache`,`It turns decode into prefill`],a:0,why:`More useful FLOPs for the same memory traffic moves decode up the diagonal toward the ridge.`}
+]},
+{id:`m8`,ln:2,title:`Proving decode is memory-bound`,ref:`§2.4.2–2.4.3 · pp. 63–67`,steps:[
+{t:`learn`,h:`Why prefill and decode differ`,ref:`§2.4.2, pp. 63–64`,b:`<p>Prefill sets <b>TTFT</b> and is compute-bound. Decode sets <b>TPS</b> and is memory-bound. In both, attention is the most expensive operation. Its exact intensity depends on the architecture, the sequence length and the implementation.</p><ul><li><b>Prefill</b> processes the whole input <b>in parallel</b>. The weights load once and then do big matrix–matrix multiplies, which is lots of work per byte, so <b>high intensity</b>.</li><li><b>Decode</b> produces <b>one token at a time</b>. The weights load for every token and do a cheap vector–matrix multiply, which is little work per byte, so <b>low intensity</b>.</li></ul>`},
+{t:`learn`,h:`The worked example: standard attention`,ref:`§2.4.2, pp. 64–66`,b:`<p>Decode step: head dimension <b>d = 128</b>, sequence length <b>N = 4096</b>, FP16 (2 bytes per value), no optimizations. Q, K, V and O are N×d. The intermediate matrices S and P are N×N, about 32 MiB each.</p><table><tr><th>Step</th><th>Read</th><th>Compute</th><th>Write</th></tr><tr><td>S = QKᵀ</td><td>Q, K: 2Nd + 2Nd bytes</td><td>2d·N² FLOPs</td><td>S: 2N² bytes</td></tr><tr><td>P = softmax(S)</td><td>S: 2N²</td><td>3N²</td><td>P: 2N²</td></tr><tr><td>O = PV</td><td>P: 2N², V: 2Nd</td><td>2N·Nd</td><td>O: 2Nd</td></tr></table><p>Add it up:</p><ul><li>Memory moved = <b>8N² + 8Nd</b> bytes.</li><li>Work = <b>4N²d + 3N²</b> FLOPs.</li><li>Intensity = work ÷ memory ≈ <b>62</b>, far below the H100's 295, so <b>memory-bound</b>.</li></ul><p>The book notes this is a one-off exercise to build intuition, not something engineers calculate day to day. Notice that S and P are written out and then read straight back. That waste is what FlashAttention removes.</p>`},
+{t:`lab`,kind:`attn`,h:`Lab: attention intensity calculator`,q:`Change the sequence length and head dimension. Watch how much memory moves, how much work is done, and where the intensity lands against the H100's ridge at 295.`},
+{t:`num`,q:`How many MiB is a 4096 × 4096 matrix in FP16 (2 bytes per value)?`,a:32,tol:0,unit:`MiB`,why:`4096² × 2 bytes = 33,554,432 bytes = 32 MiB. The book compares it to a high-resolution RAW photo.`},
+{t:`num`,q:`Using intensity = (4N²d + 3N²) ÷ (8N² + 8Nd) with N = 4096 and d = 128, what's the arithmetic intensity? Round to a whole number.`,a:62,tol:1,unit:`FLOPs per byte`,why:`Divide through by N²: (4d + 3) ÷ (8 + 8d/N) = 515 ÷ 8.25 ≈ 62.4.`},
+{t:`num`,q:`Same formula with N = 4096 but d = 64. What's the intensity now? Round to a whole number.`,a:32,tol:1,unit:`FLOPs per byte`,why:`(4·64 + 3) ÷ (8 + 8·64/4096) = 259 ÷ 8.125 ≈ 31.9. For long sequences the intensity is roughly (4d + 3) ÷ 8, so the head dimension matters far more than N.`},
+{t:`mcq`,q:`In the standard algorithm, which intermediate results are written to GPU memory and then immediately read back?`,o:[`S and P, the N×N score and probability matrices`,`Q and K`,`The model weights`,`The output O only`],a:0,why:`That round trip is pure memory traffic, which is exactly what fused kernels like FlashAttention eliminate.`},
+{t:`learn`,h:`Image and video bottlenecks`,ref:`§2.4.3, p. 67`,b:`<p>Image and video models have about <b>a tenth</b> of the parameters of frontier LLMs, but their attention is just as demanding. Like LLM prefill, they attend over the <b>whole object at once</b> (the full image or video latent), so they're <b>compute-bound</b>. Chapters 6.5 and 6.6 cover modality-specific optimizations.</p>`},
+{t:`mcq`,q:`A diffusion model is small next to a frontier LLM. What's its main inference bottleneck?`,o:[`Compute, because attention spans the whole latent in parallel, like prefill`,`Memory bandwidth, like decode`,`Tokenization`,`Network latency`],a:0,why:`Small parameter count, but heavy full-object attention repeated for every step, makes it compute-bound.`}
+]},
+{id:`m9`,ln:2,title:`Optimizing attention`,ref:`§2.5 · pp. 67–69`,steps:[
+{t:`learn`,h:`Two strategies: better kernels, better algorithms`,ref:`§2.5, pp. 67–68`,b:`<p>Attention is quadratic in sequence length. The KV cache makes decode linear, but it's still one of the most expensive parts of inference. It's also fragile: each token depends on every earlier one, so small errors build up.</p><ul><li><b>Implementation improvements</b>: faster kernels that use memory and compute better. They're <b>lossless</b>, but still quadratic.</li><li><b>New algorithms</b>: better-than-quadratic scaling. They <b>trade some quality</b> for time and memory, and training can reduce the loss.</li></ul><p><b>FlashAttention</b> is tens of thousands of lines of hand-fused kernels, written separately for each GPU (H100 code differs from B200 code). It cuts out extra memory reads and writes and fits the algorithm to the hardware. It's especially useful for compute-bound work like <b>prefill and video</b>.</p><p><b>PagedAttention</b> splits the KV cache into <b>pages</b> found through a lookup table, so the cache can sit in fragmented GPU memory instead of needing one contiguous block.</p>`},
+{t:`sort`,q:`Implementation improvement or new algorithm?`,bk:[`Implementation`,`Algorithm`],items:[[`FlashAttention`,0],[`PagedAttention`,0],[`Sliding window attention`,1],[`Linear attention`,1],[`Lossless, but still quadratic`,0],[`Trades a little quality for better scaling`,1]],why:`Kernels change how attention runs. Algorithms change what attention computes.`},
+{t:`mcq`,q:`Which problem does PagedAttention solve?`,o:[`The KV cache needing one big contiguous block of GPU memory`,`Attention being quadratic`,`Writing S and P to memory`,`Choosing experts in MoE`],a:0,why:`Pages plus a lookup table let the cache use fragmented memory. It's a memory-management fix, not a complexity fix.`},
+{t:`learn`,h:`Attention variants and alternatives`,ref:`§2.5, pp. 68–69`,b:`<ul><li><b>Sliding window</b>: attend only to the previous w tokens, so O(N²) becomes O(Nw), with w often 8K–32K.</li><li><b>Gated</b>: layers added in training approximate attention over chunks of context in linear time.</li><li><b>Linear</b>: replace the quadratic softmax with a linear-time approximation.</li><li><b>Compressed</b>: periodically compress older context, and attend to that plus recent tokens at full detail.</li><li><b>Multi-latent</b>: approximate attention in a low-dimensional latent space.</li></ul><p>The intuition is that nearby tokens matter more than distant ones. Using techniques like sliding window <b>during training</b> keeps quality high when the same technique is used at inference.</p><p>Or skip attention entirely. <b>Mamba</b> is a selective state-space model that swaps self-attention for a recurrent state update, so it scales linearly. <b>Hybrids</b> mix Mamba-style blocks with transformer blocks, as in NVIDIA Nemotron 3 Nano. They're still a niche, but growing.</p>`},
+{t:`match`,q:`Match each attention variant to how it works.`,pairs:[[`Sliding window`,`Only the most recent w tokens are attended to`],[`Linear`,`Softmax replaced by a linear-time approximation`],[`Compressed`,`Older context is periodically squashed, recent tokens kept in full`],[`Multi-latent`,`Attention approximated in a low-dimensional latent space`],[`Gated`,`Training adds layers that approximate attention over chunks in linear time`]],why:`Each one cuts the cost of attending to the full history, in a different way.`},
+{t:`num`,q:`With N = 131,072 tokens and a sliding window of w = 8,192, how many times fewer attention scores than full attention (N² vs N·w)?`,a:16,tol:0,unit:`×`,why:`N² ÷ (N·w) = N ÷ w = 131,072 ÷ 8,192 = 16. The longer the context, the bigger the saving.`},
+{t:`mcq`,q:`Why train a model with sliding window attention instead of only adding it at inference?`,o:[`The model learns to work within the window, so quality holds up when the same method is used at inference`,`Training with it makes the model smaller`,`It's required for PagedAttention`,`It removes the need for a KV cache`],a:0,why:`A model that learned with the approximation copes with it far better than one that meets it for the first time in production.`},
+{t:`mcq`,q:`What does Mamba replace self-attention with?`,o:[`A recurrent state update (selective state-space model) that scales linearly`,`A larger feed-forward network`,`Cross-attention`,`A bigger KV cache`],a:0,why:`State-space models carry a running state instead of attending over every earlier token. Hybrids combine them with transformer blocks.`}
+]},
+{id:`m10`,ln:3,title:`Capstone: two services, one team`,ref:`Uses all of Ch 2`,steps:[
+{t:`learn`,h:`The brief`,ref:`Practice scenario. The numbers are made up for this exercise.`,b:`<p>One inference team runs two services:</p><ul><li><b>Agent backend</b>: an LLM that reads long contexts (up to ~96K tokens) and returns JSON tool calls. The candidates are a 235B MoE model and a 32B dense model.</li><li><b>Virtual try-on</b>: a diffusion-transformer pipeline (text and garment conditioning, denoiser, VAE) at 40 steps with guidance. Product wants an <b>instant preview</b> under a second, plus a high-quality final render.</li></ul><p>Use Chapter 2 to reason about both.</p>`},
+{t:`mcq`,q:`The agent's JSON must parse every time. Which configuration fits best?`,o:[`Low or zero temperature, plus structured-output constraints (logit biasing) on every decode step`,`Temperature 1.5 for creative tool use`,`A larger top-p`,`A longer context window`],a:0,why:`Determinism keeps the output predictable, and logit constraints guarantee the schema. Both act at the token-selection step.`},
+{t:`mcq`,q:`A teammate sizes the GPUs for the 235B MoE as if it needed only 22B worth of weights in memory. Under steady batched traffic, what's right?`,o:[`Plan memory for all 235B parameters, because batched requests activate nearly every expert`,`22B is fine, because inactive experts stay on disk`,`Plan for 22B × 8 experts`,`MoE models need no KV cache`],a:0,why:`Active-parameter sparsity is a single-request property. Production batching touches almost every expert unless you use large-scale Expert Parallelism.`},
+{t:`num`,q:`For the 96,000-token contexts, a sliding window of 8,000 tokens is proposed. How many times fewer attention scores than full attention?`,a:12,tol:0,unit:`×`,why:`N ÷ w = 96,000 ÷ 8,000 = 12. The model should have been trained with the window for quality to hold.`},
+{t:`match`,q:`Match each agent-backend pain point to the Chapter 2 tool that targets it.`,pairs:[[`Slow prefill on long prompts (compute-bound)`,`FlashAttention-style fused kernels`],[`Low decode throughput per GPU (memory-bound)`,`Batching more requests per weight load`],[`KV cache can't fit in contiguous GPU memory`,`PagedAttention`]],why:`Diagnose the bottleneck first, then pick the tool that eases that specific bottleneck.`},
+{t:`num`,q:`Try-on: 40 steps with guidance. How many denoiser forward passes per image?`,a:80,tol:0,unit:`passes`,why:`2 passes × 40 steps = 80. Cutting steps is the biggest lever.`},
+{t:`mcq`,q:`What's the best way to get a sub-second try-on preview?`,o:[`Serve a few-step (distilled) model for the preview and keep the full model for the final render`,`Raise the guidance scale`,`Increase the batch size for each user`,`Render in pixel space to skip the VAE`],a:0,why:`Few-step models are 80–90% faster at some cost in quality, which is acceptable for a preview. The full model still produces the final image.`},
+{t:`mcq`,q:`Which bottleneck should the try-on team expect, and what's worth investing in?`,o:[`Compute-bound, so efficient attention kernels and fewer steps`,`Memory-bound, so batching alone`,`Network-bound, so a CDN`,`Tokenizer-bound, so a better vocabulary`],a:0,why:`Diffusion attends over the whole latent every step, like prefill, so it's compute-bound.`},
+{t:`open`,q:`A product manager asks why the chatbot gets slower per user as more people use it, even though the GPU "isn't maxed out". Explain in 2–3 sentences using decode bottlenecks.`,model:`<p>Example: "Generating each token means reading the model's weights from GPU memory, and that read, not the arithmetic, is the slow part. Decode is memory-bound, so the compute units sit partly idle. Batching more users per weight read improves total throughput, but each user's stream shares that work, so per-user speed drops a little as the batch grows."</p>`}
+]},
+{id:`m11`,ln:3,title:`Review deck`,ref:`Flashcards for Ch 2`,steps:[
+{t:`cards`,h:`Flashcards`,cards:[[`Transformer`,`A neural network with attention that learns relationships across a sequence. The basis of every generative modality.`],[`Autoregressive vs. denoising`,`Predict the next token, vs. refine random noise into an output over many steps.`],[`Hidden state`,`The output of a hidden layer, passed as input to the next layer.`],[`Linear layer`,`y = Wx + b. A matmul with a weight matrix plus a bias.`],[`Activation function`,`A non-linear, mostly differentiable function (ReLU, SwiGLU) that keeps stacked layers from collapsing into one.`],[`Tokenizer`,`A non-neural mapping between text and token IDs. The full mapping is the vocabulary.`],[`Chat template`,`Rules that flatten roles, turns and tools into one input sequence. Step zero of inference.`],[`Logits`,`One score per vocabulary token from each decode pass. Normalized into probabilities.`],[`Temperature / top-k / top-p`,`Rescale the logits / keep the k most likely / keep the smallest set reaching probability p.`],[`config.json architecture`,`For example Qwen3MoeForCausalLM: family, version, MoE, causal LM. Engine support follows architecture.`],[`LM head`,`The output layer that turns the final hidden state into logits.`],[`Q, K, V`,`The current token's query, earlier tokens' keys, and their values.`],[`KV cache`,`Stored keys and values for earlier tokens. Built in prefill, used in decode, held in GPU memory.`],[`Mixture of Experts`,`Many small expert matrices with a router choosing a few per layer, per token.`],[`Latent space`,`A compressed image representation, about 1% of pixel values, where denoising happens.`],[`Guidance (CFG)`,`Two passes per step, with and without the prompt, blended. 50 steps = 100 passes.`],[`VAE`,`Converts between latent space and pixel space.`],[`Few-step model`,`8 or fewer denoising steps via latent consistency or distillation. 80–90% faster, with lower quality.`],[`Ops:byte ratio`,`GPU compute ÷ bandwidth. H100 FP16 ≈ 989 TFLOPS ÷ 3.35 TB/s ≈ 295.`],[`Arithmetic intensity`,`Work ÷ memory traffic for an algorithm. Below the ridge it's memory-bound, above it compute-bound.`],[`Why decode is memory-bound`,`The weights are read for every token but only a vector–matrix multiply is done with them. Low intensity (~62 in the book's attention example).`],[`FlashAttention`,`Hand-fused, GPU-specific attention kernels that cut memory reads and writes. Lossless.`],[`PagedAttention`,`The KV cache stored in pages via a lookup table, so it doesn't need contiguous memory.`],[`Sliding window attention`,`Attend only to the last w tokens: O(N²) becomes O(Nw).`],[`Mamba`,`A selective state-space model that uses a recurrent state instead of attention. Linear scaling.`]]}
+]}
+];
+</script>
+
+<script>
+{
+const app=document.getElementById('app');
+const LS=CH.ls;
+let S={ans:{},pos:{l:null,s:0},fin:{},at:{},last:null};
+let T={},raf=0;
+const typeName={mcq:`Quick check`,multi:`Select all`,match:`Match`,order:`Put in order`,sort:`Sort`,num:`Calculate`,open:`Think it through`,lab:`Lab`,cards:`Review`};
+const graded=s=>[`mcq`,`multi`,`match`,`order`,`sort`,`num`].includes(s.t);
+const key=(li,si)=>L[li].id+':'+si;
+const stepsOf=li=>[...L[li].steps,{t:`end`}];
+const col=li=>LINES[L[li].ln].c;
+
+function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296}}
+function perm(n,seed){const r=rng(seed),b=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}if(n>1&&b.every((v,i)=>v===i))b.reverse();return b}
+
+function score(li){let g=0,c=0,a=0;L[li].steps.forEach((s,i)=>{if(!graded(s))return;g++;const r=S.ans[key(li,i)];if(r){a++;if(r.ok)c++}});return{g,c,a}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+
+function home(){
+  let tg=0,tc=0,done=0,prev=null;
+  const rows=L.map((l,i)=>{
+    const sc=score(i);tg+=sc.g;tc+=sc.c;if(S.fin[l.id])done++;
+    let h='';
+    if(l.ln!==prev){const ln=LINES[l.ln];h+=`<div class="ln ${i===0?'first':''}" style="--c:${prev==null?ln.c:LINES[prev].c}"><span class="rail"><span class="ix">${ln.b}</span></span><div><h2>${ln.n}: ${ln.t}</h2></div><span></span></div>`;prev=l.ln}
+    const fin=S.fin[l.id];
+    const badge=sc.g?(sc.a?`<span class="sc ${sc.c===sc.g?'full':''}">${sc.c}/${sc.g}</span>`:`<span class="sc">${sc.g} Qs</span>`):`<span class="sc">${fin?'Done':'Cards'}</span>`;
+    h+=`<button class="st ${i===L.length-1?'last':''}" style="--c:${col(i)}" data-act="go" data-i="${i}"><span class="rail"><i class="dot ${fin?'done':''}"></i></span><span class="tx"><b>${l.title}</b><small>${l.ref}</small></span>${badge}</button>`;
+    return h}).join('');
+  const lt=S.last!=null&&L[S.last]?L[S.last]:null;const hub=/github\.io$/.test(location.hostname)?`<a class="hub" href="../">← All chapters</a>`:'';
+  app.innerHTML=`<header class="top"><div class="wrap">${hub}<h1>${CH.h}</h1><p>${CH.p}</p><div class="row"><button class="big" data-act="go" data-i="${lt?S.last:0}">${lt?'Continue: '+lt.title:'Start at station 1'} →</button><span class="stat"><b>${done}/${L.length}</b>stations</span><span class="stat"><b>${tc}/${tg}</b>correct</span></div></div></header><main class="map wrap">${rows}<p class="note">Your progress is saved in this browser on this device. The summaries and exercises are original study material based on the book, with page references for further reading.</p></main>`;
+}
+
+function lesson(){
+  const li=S.pos.l,st=stepsOf(li),si=Math.min(S.pos.s,st.length-1),s=st[si],k=key(li,si),r=S.ans[k];
+  if(T._k!==k){T=r?JSON.parse(JSON.stringify(r.v)):{};T._k=k}
+  S.at[L[li].id]=si;S.last=li;
+  if(s.t===`end`)S.fin[L[li].id]=1;
+  const prog=st.map((x,i)=>{const rr=S.ans[key(li,i)];let c=graded(x)?(rr?(rr.ok?'ok':'bad'):''):(i<si||S.fin[L[li].id]?'seen':'');return`<i class="${c} ${i===si?'cur':''}"></i>`}).join('');
+  const lk=!!r;
+  let body=R[s.t](s,k,lk,li);
+  if(graded(s)&&r)body+=fb(s,r.ok);
+  let pri;
+  if(s.t===`end`)pri=li<L.length-1?`<button class="btn pri" data-act="nextl">Next station →</button>`:`<button class="btn pri" data-act="map">Back to map</button>`;
+  else if(graded(s)&&!r)pri=`<button class="btn pri" data-act="check" ${ready(s)?'':'disabled'}>Check</button>`;
+  else pri=`<button class="btn pri" data-act="next">Next →</button>`;
+  app.innerHTML=`<header class="lh" style="--c:${col(li)}"><div class="wrap"><button class="back" data-act="map" aria-label="Back to map">← Map</button><div><small>${LINES[L[li].ln].n} · Station ${li+1} of ${L.length}</small><b>${L[li].title}</b></div></div><div class="wrap prog" aria-hidden="true">${prog}</div></header><main class="wrap card" id="card" style="--c:${col(li)}">${body}</main><nav class="nav"><div class="wrap"><button class="btn" data-act="prev">← Back</button><span>${si+1} / ${st.length}</span>${pri}</div></nav>`;
+  if(s.t===`lab`)LAB[s.kind].init();
+}
+
+function ready(s){
+  if(s.t===`mcq`)return T.sel!=null;
+  if(s.t===`multi`)return(T.sel||[]).length>0;
+  if(s.t===`match`)return s.pairs.every((p,i)=>T.m&&T.m[i]!=null&&T.m[i]!=='');
+  if(s.t===`sort`)return s.items.every((p,i)=>T.s&&T.s[i]!=null);
+  if(s.t===`num`)return T.n!=null&&!isNaN(parseNum(T.n));
+  return true}
+const parseNum=v=>parseFloat(String(v).replace(/[,$\s]/g,''));
+function grade(s){
+  if(s.t===`mcq`)return T.sel===s.a;
+  if(s.t===`multi`)return[...T.sel].sort().join()===[...s.a].sort().join();
+  if(s.t===`match`)return s.pairs.every((p,i)=>+T.m[i]===i);
+  if(s.t===`order`)return T.o.every((v,i)=>v===i);
+  if(s.t===`sort`)return s.items.every((it,i)=>T.s[i]===it[1]);
+  if(s.t===`num`)return Math.abs(parseNum(T.n)-s.a)<=(s.tol||0)+1e-9;
+  return true}
+function fb(s,ok){
+  let x='';
+  if(!ok&&s.t===`num`)x=`<p>Answer: <b>${s.a.toLocaleString()} ${s.unit}</b></p>`;
+  if(!ok&&s.t===`order`)x=`<p>Correct order:</p><ol>${s.items.map(t=>`<li>${t}</li>`).join('')}</ol>`;
+  const why=s.why?`<p>${s.why}</p>`:'';
+  return`<div class="fb ${ok?'ok':'bad'}" role="status"><b>${ok?'Correct.':'Not quite.'}</b>${x}${why}<button class="link" data-act="retry">Try this one again</button></div>`}
+
+const R={
+learn:(s)=>`<p class="kick">Read · ${s.ref}</p><h2>${s.h}</h2><div class="prose">${s.b}</div>`,
+mcq:(s,k,lk)=>{const p=perm(s.o.length,k);return`<p class="kick">${typeName.mcq}</p><p class="q">${s.q}</p><div class="opts">${p.map(i=>{let c=T.sel===i?'sel':'';if(lk){if(i===s.a)c='ok';else if(T.sel===i)c='bad'}return`<button class="opt ${c}" data-act="pick" data-i="${i}" ${lk?'disabled':''}>${s.o[i]}</button>`}).join('')}</div>`},
+multi:(s,k,lk)=>{const p=perm(s.o.length,k),sel=T.sel||[];return`<p class="kick">${typeName.multi}</p><p class="q">${s.q}</p><div class="opts">${p.map(i=>{const on=sel.includes(i),right=s.a.includes(i);let c=on?'sel':'';if(lk){c=on?(right?'ok':'bad'):(right?'miss':'')}return`<button class="opt ${c}" data-act="tog" data-i="${i}" aria-pressed="${on}" ${lk?'disabled':''}>${on?'☑':'☐'}&nbsp; ${s.o[i]}</button>`}).join('')}</div>`},
+match:(s,k,lk)=>{const p=perm(s.pairs.length,k);T.m=T.m||{};return`<p class="kick">${typeName.match}</p><p class="q">${s.q}</p>${s.pairs.map((pr,i)=>{const v=T.m[i]??'';let mk='';if(lk)mk=+v===i?`<span class="mk ok">✓ Correct</span>`:`<span class="mk bad">✗ Correct match: ${pr[1]}</span>`;return`<div class="mrow"><span>${pr[0]}</span><div><select id="m-${k}-${i}" data-act="match" data-i="${i}" ${lk?'disabled':''} aria-label="Match for ${pr[0]}"><option value="">Choose…</option>${p.map(j=>`<option value="${j}" ${String(v)===String(j)?'selected':''}>${s.pairs[j][1]}</option>`).join('')}</select>${mk}</div></div>`}).join('')}`},
+order:(s,k,lk)=>{if(!T.o)T.o=perm(s.items.length,k);const n=T.o.length;return`<p class="kick">${typeName.order}</p><p class="q">${s.q}</p><p class="hint">Use the arrows to reorder, first at the top.</p>${T.o.map((v,i)=>`<div class="orow"><em>${i+1}</em><span>${s.items[v]}${lk?(v===i?' <span class="mk ok">✓</span>':' <span class="mk bad">✗</span>'):''}</span><span class="ud"><button data-act="up" data-i="${i}" aria-label="Move up" ${lk||i===0?'disabled':''}>↑</button><button data-act="down" data-i="${i}" aria-label="Move down" ${lk||i===n-1?'disabled':''}>↓</button></span></div>`).join('')}`},
+sort:(s,k,lk)=>{const p=perm(s.items.length,k);T.s=T.s||{};return`<p class="kick">${typeName.sort}</p><p class="q">${s.q}</p>${p.map(i=>{const it=s.items[i],v=T.s[i];return`<div class="srow"><span>${it[0]}</span><div class="seg" role="group">${s.bk.map((b,j)=>{let c=v===j?'sel':'';if(lk){if(j===it[1]&&v===j)c='ok';else if(v===j)c='bad'}return`<button class="${c}" data-act="bk" data-i="${i}" data-b="${j}" aria-pressed="${v===j}" ${lk?'disabled':''}>${b}</button>`}).join('')}</div>${lk&&v!==it[1]?`<span class="mk bad">Belongs in: ${s.bk[it[1]]}</span>`:''}</div>`}).join('')}`},
+num:(s,k,lk)=>`<p class="kick">${typeName.num}</p><p class="q">${s.q}</p><div class="num"><input type="text" inputmode="decimal" id="n-${k}" data-act="num" value="${T.n??''}" ${lk?'disabled':''} aria-label="Your answer" autocomplete="off"><span>${s.unit}</span></div>`,
+open:(s,k)=>`<p class="kick">${typeName.open}</p><p class="q">${s.q}</p><textarea id="t-${k}" data-act="txt" placeholder="Write your answer before you look at the model answer…">${(T.txt||'').replace(/</g,'&lt;')}</textarea>${T.shown?`<div class="model"><b>Model answer</b>${s.model}</div>`:`<button class="link" data-act="reveal">Show model answer</button>`}`,
+lab:(s)=>`<p class="kick">${typeName.lab}</p><h2>${s.h}</h2><p class="q" style="font-weight:500">${s.q}</p>${LAB[s.kind].html()}`,
+cards:(s)=>{const n=s.cards.length;T.ci=T.ci||0;const c=s.cards[T.ci];return`<p class="kick">${typeName.cards} · ${n} cards</p><h2>${s.h}</h2><p class="hint" style="margin:0 0 14px">Tap the card to flip it. Try to say the answer first.</p><div class="deck"><button class="fc ${T.flip?'back':''}" data-act="flip" aria-live="polite"><span><small>${T.flip?'Answer':'Term'} · ${T.ci+1}/${n}</small>${T.flip?c[1]:c[0]}</span></button><div class="dk"><button class="btn" data-act="cprev" ${T.ci===0?'disabled':''}>← Prev</button><button class="btn" data-act="cnext" ${T.ci===n-1?'disabled':''}>Next card →</button></div></div>`},
+end:(s,k,lk,li)=>{const sc=score(li),miss=L[li].steps.map((x,i)=>[x,i]).filter(([x,i])=>graded(x)&&!(S.ans[key(li,i)]?.ok));const pct=sc.g?Math.round(sc.c/sc.g*100):100;return`<p class="kick">Station complete</p><h2>${L[li].title}</h2>${sc.g?`<p class="score">${sc.c}/${sc.g}</p><p>${pct===100?'Every answer correct. On to the next station.':pct>=70?'Solid. Have another go at the ones you missed so they stick.':'Worth one more pass: retry the missed ones, then reread the summaries.'}</p>`:`<p>Review deck finished. ${CH.next}</p>`}${miss.length?`<h3 style="margin-top:22px">To revisit</h3><ul class="miss">${miss.map(([x])=>`<li>${x.q}</li>`).join('')}</ul><button class="btn" data-act="redo" style="margin-top:10px">Retry missed questions</button>`:''}<p class="ref">Book reference: ${L[li].ref}</p>`}
+};
+
+/* labs */
+let ro=null;
+const $id=i=>document.getElementById(i);
+const LAB={};
+const PK=989,BW=3.35;
+const TOK=[[`Paris`,4.0],[`a`,2.2],[`the`,1.9],[`located`,1.4],[`known`,1.0],[`Lyon`,0.6],[`not`,0.3],[`Marseille`,0.1]];
+LAB.samp={
+ html(){T.temp=T.temp??1;T.k=T.k??8;T.p=T.p??1;return`<div class="lab"><label for="r-temp">Temperature <output id="o-temp"></output><input type="range" id="r-temp" data-act="lab" min="0" max="2" step="0.05" value="${T.temp}"></label><label for="r-k">Top-k <output id="o-k"></output><input type="range" id="r-k" data-act="lab" min="1" max="8" step="1" value="${T.k}"></label><label for="r-p">Top-p <output id="o-p"></output><input type="range" id="r-p" data-act="lab" min="0.05" max="1" step="0.05" value="${T.p}"></label><div id="sbars"></div><div><button class="btn pri" data-act="labact">Sample 20 tokens</button></div><div class="screen"><div class="bar"><span>"The capital of France is …"</span><span id="scount"></span></div><p id="sout">Press sample to draw from the final distribution.</p></div></div>`},
+ dist(){let pr;if(T.temp<=0.001){const mx=Math.max(...TOK.map(t=>t[1]));pr=TOK.map(t=>t[1]===mx?1:0)}else{const e=TOK.map(t=>Math.exp(t[1]/T.temp)),s=e.reduce((a,b)=>a+b,0);pr=e.map(x=>x/s)}
+  const ord=pr.map((v,i)=>i).sort((a,b)=>pr[b]-pr[a]),keep=new Set();let cum=0;
+  for(let r=0;r<ord.length&&r<T.k;r++){keep.add(ord[r]);cum+=pr[ord[r]];if(cum>=T.p-1e-9)break}
+  const ks=[...keep].reduce((a,i)=>a+pr[i],0);return TOK.map((t,i)=>({t:t[0],raw:pr[i],keep:keep.has(i),fin:keep.has(i)?pr[i]/ks:0}))},
+ init(){this.draw()},
+ input(){T.temp=+$id('r-temp').value;T.k=+$id('r-k').value;T.p=+$id('r-p').value;this.draw()},
+ draw(){$id('o-temp').textContent=T.temp.toFixed(2)+(T.temp<=0.001?' (greedy)':'');$id('o-k').textContent=T.k;$id('o-p').textContent=T.p.toFixed(2);
+  const d=this.dist();$id('sbars').innerHTML=d.map(x=>`<div class="pbar"><span>${x.t}</span><div class="trk"><i class="raw" style="width:${(x.raw*100).toFixed(1)}%"></i><i class="fin" style="width:${(x.fin*100).toFixed(1)}%"></i></div><em>${x.keep?(x.fin*100).toFixed(1)+'%':'cut'}</em></div>`).join('')},
+ act(){const d=this.dist(),out=[],cnt={};for(let n=0;n<20;n++){let r=Math.random(),pick=d.find(x=>x.fin>0);for(const x of d){if(x.fin<=0)continue;if(r<x.fin){pick=x;break}r-=x.fin}out.push(pick.t);cnt[pick.t]=(cnt[pick.t]||0)+1}
+  $id('sout').textContent=out.join(' · ');$id('scount').textContent=Object.keys(cnt).length+' distinct'}
+};
+LAB.roof={
+ pre:[[`Decode, batch 1`,0],[`Book's attention example`,Math.log2(62)],[`Decode, batch 128`,7],[`Prefill (illustrative)`,11]],
+ html(){T.ai=T.ai??Math.log2(62);return`<div class="lab"><div class="seg" role="group">${this.pre.map((p,i)=>`<button data-act="labact" data-v="${i}">${p[0]}</button>`).join('')}</div><label for="r-ai">Arithmetic intensity <output id="o-ai"></output><input type="range" id="r-ai" data-act="lab" min="0" max="12" step="0.05" value="${T.ai}"></label><svg class="hist" id="roof" role="img" aria-label="Roofline chart for an H100 with the current workload marked"></svg><div class="chips" id="rchips"></div><p class="hint" style="margin:0">GPU: H100, FP16 dense: 989 TFLOPS, 3.35 TB/s (the book's figures). Both axes are logarithmic. The decode presets use a general rule of thumb that isn't from the book: in FP16, weight matmuls do about one FLOP per byte for each sequence in the batch, so intensity ≈ batch size.</p></div>`},
+ init(){this.draw();ro?.disconnect();ro=new ResizeObserver(()=>this.draw());ro.observe($id('roof'))},
+ input(){T.ai=+$id('r-ai').value;this.draw()},
+ act(b){T.ai=this.pre[+b.dataset.v][1];$id('r-ai').value=T.ai;this.draw()},
+ draw(){const svg=$id('roof');if(!svg)return;const W=svg.clientWidth||600,H=240,ml=40,mb=26,mt=10,ai=2**T.ai,perf=Math.min(PK,ai*BW),ymax=Math.log10(2000);
+  const X=a=>ml+Math.log2(a)/12*(W-ml-8),Y=v=>mt+(1-Math.log10(Math.max(v,1))/ymax)*(H-mt-mb),ridge=PK/BW;
+  const pts=[];for(let e=0;e<=12;e+=.1){const a=2**e;pts.push(`${X(a).toFixed(1)},${Y(Math.min(PK,a*BW)).toFixed(1)}`)}
+  const bound=ai<ridge?`Memory-bound`:`Compute-bound`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=`<rect x="${ml}" y="${mt}" width="${X(ridge)-ml}" height="${H-mt-mb}" style="fill:var(--blue);opacity:.07"/><rect x="${X(ridge)}" y="${mt}" width="${W-8-X(ridge)}" height="${H-mt-mb}" style="fill:var(--red);opacity:.07"/>`+
+  [1,10,100,1000].map(v=>`<line x1="${ml}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" style="fill:var(--mut);font-size:11px">${v}</text>`).join('')+
+  [1,4,16,64,256,1024,4096].map(a=>`<text x="${X(a)}" y="${H-8}" text-anchor="middle" style="fill:var(--mut);font-size:11px">${a}</text>`).join('')+
+  `<polyline points="${pts.join(' ')}" style="fill:none;stroke:var(--ink);stroke-width:3"/><line x1="${X(ridge)}" x2="${X(ridge)}" y1="${mt}" y2="${H-mb}" style="stroke:var(--mut);stroke-dasharray:4 4"/><text x="${X(ridge)+5}" y="${mt+14}" style="fill:var(--mut);font-size:11px">ridge ≈ 295</text><circle cx="${X(ai)}" cy="${Y(perf)}" r="8" style="fill:var(--amber);stroke:var(--ink);stroke-width:2"/>`;
+  $id('o-ai').textContent=(ai<10?ai.toFixed(1):Math.round(ai))+' FLOPs/byte';
+  $id('rchips').innerHTML=`<div class="chip">Reachable <b>${perf<10?perf.toFixed(1):Math.round(perf)} TFLOPS</b></div><div class="chip">Of peak <b>${(perf/PK*100).toFixed(perf/PK<.1?1:0)}%</b></div><div class="chip"><i style="background:${ai<ridge?'var(--blue)':'var(--red)'}"></i><b>${bound}</b></div>`}
+};
+const fmtB=b=>b>=2**30?(b/2**30).toFixed(2)+' GiB':(b/2**20).toFixed(1)+' MiB';
+LAB.attn={
+ html(){T.nl=T.nl??12;T.d=T.d??128;return`<div class="lab"><label for="r-nl">Sequence length N <output id="o-nl"></output><input type="range" id="r-nl" data-act="lab" min="8" max="17" step="1" value="${T.nl}"></label><div><b>Head dimension d</b><div class="seg" role="group" style="margin-top:6px">${[64,128,256].map(d=>`<button data-act="labact" data-v="${d}" class="${T.d===d?'sel':''}" aria-pressed="${T.d===d}">${d}</button>`).join('')}</div></div><div class="calc" id="acalc"></div><div><div class="pbar"><span>vs ridge</span><div class="trk"><i class="fin" id="abar"></i></div><em id="apct"></em></div></div><p class="hint" style="margin:0">Standard (unfused) attention for one head, FP16. Memory = 8N² + 8Nd bytes, work = 4N²d + 3N² FLOPs. The bar fills toward the H100's ridge at 295.</p></div>`},
+ init(){this.draw()},
+ input(){T.nl=+$id('r-nl').value;this.draw()},
+ act(b){T.d=+b.dataset.v;document.querySelectorAll('#card .seg button').forEach(x=>{const on=+x.dataset.v===T.d;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});this.draw()},
+ draw(){const N=2**T.nl,d=T.d,mem=8*N*N+8*N*d,fl=4*N*N*d+3*N*N,ai=fl/mem;
+  $id('o-nl').textContent=N.toLocaleString()+' tokens';
+  $id('acalc').innerHTML=`<div>Memory moved<b>${fmtB(mem)}</b></div><div>Work<b>${(fl/1e9).toFixed(fl<1e10?2:0)} GFLOP</b></div><div>Intensity<b>${ai.toFixed(1)}</b></div><div>Verdict<b>${ai<295?'Memory-bound':'Compute-bound'}</b></div>`;
+  $id('abar').style.width=Math.min(100,ai/295*100)+'%';$id('apct').textContent=Math.round(ai/295*100)+'%'}
+};
+
+function view(){cancelAnimationFrame(raf);ro?.disconnect();if(S.pos.l==null)home();else lesson();save()}
+function move(d){const st=stepsOf(S.pos.l);const n=S.pos.s+d;if(n<0){S.pos.l=null}else if(n<st.length){S.pos.s=n}view();scrollTo(0,0)}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,i=+b.dataset.i;
+  const li=S.pos.l,s=li!=null?stepsOf(li)[S.pos.s]:null;
+  if(a===`go`){S.pos={l:i,s:S.fin[L[i].id]?0:(S.at[L[i].id]||0)};T={};view();scrollTo(0,0)}
+  else if(a===`map`){S.pos.l=null;view();scrollTo(0,0)}
+  else if(a===`next`)move(1);
+  else if(a===`prev`)move(-1);
+  else if(a===`nextl`){S.pos={l:li+1,s:0};view();scrollTo(0,0)}
+  else if(a===`pick`){T.sel=i;view()}
+  else if(a===`tog`){const sel=T.sel||[];T.sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i];view()}
+  else if(a===`bk`){T.s=T.s||{};T.s[i]=+b.dataset.b;view()}
+  else if(a===`up`||a===`down`){const j=a===`up`?i-1:i+1;[T.o[i],T.o[j]]=[T.o[j],T.o[i]];view();document.querySelectorAll(`[data-act="${a}"]`)[j]?.focus()}
+  else if(a===`check`){if(!ready(s))return;const k=key(li,S.pos.s);const v=JSON.parse(JSON.stringify(T));S.ans[k]={ok:grade(s),v};view()}
+  else if(a===`retry`){const k=key(li,S.pos.s);delete S.ans[k];T={};view()}
+  else if(a===`reveal`){T.shown=1;view()}
+  else if(a===`labact`)LAB[s.kind].act(b);
+  else if(a===`flip`){T.flip=!T.flip;view()}
+  else if(a===`cnext`||a===`cprev`){T.ci+=a===`cnext`?1:-1;T.flip=0;view()}
+  else if(a===`redo`){let first=null;L[li].steps.forEach((x,j)=>{const k=key(li,j);if(graded(x)&&!(S.ans[k]?.ok)){delete S.ans[k];if(first==null)first=j}});T={};S.pos.s=first??0;view();scrollTo(0,0)}
+});
+app.addEventListener('change',e=>{const t=e.target;if(t.dataset.act===`match`){T.m=T.m||{};T.m[+t.dataset.i]=t.value;view();document.getElementById(t.id)?.focus()}});
+app.addEventListener('input',e=>{const t=e.target,a=t.dataset.act;
+  if(a===`num`){T.n=t.value;const c=document.querySelector('[data-act="check"]');if(c)c.disabled=!ready(stepsOf(S.pos.l)[S.pos.s])}
+  else if(a===`txt`){T.txt=t.value}
+  else if(a===`lab`)LAB[stepsOf(S.pos.l)[S.pos.s].kind].input(t);
+});
+app.addEventListener('keydown',e=>{if(e.key===`Enter`&&e.target.dataset.act===`num`){document.querySelector('[data-act="check"]:not(:disabled)')?.click()}});
+addEventListener('keydown',e=>{if(S.pos.l==null||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key===`ArrowRight`)document.querySelector('[data-act="next"],[data-act="nextl"]')?.click();if(e.key===`ArrowLeft`)move(-1)});
+
+function start(d){let x=d&&d.ans?d:null;if(!x){try{x=JSON.parse(localStorage.getItem(LS))}catch(e){}}if(x&&x.ans)S=Object.assign(S,x);S.fin=S.fin||{};S.at=S.at||{};S.pos=S.pos||{l:null,s:0};view()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

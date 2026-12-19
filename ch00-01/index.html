@@ -133,6 +133,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--c)}
 .chip{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:14px}
 .chip i{width:14px;height:4px;border-radius:2px}
 .chip b{font-size:18px}
+.hub{display:inline-block;color:#fff;opacity:.8;margin-bottom:14px;font-weight:600}
 svg.hist{width:100%;height:220px;display:block}
 .deck{display:grid;gap:12px}
 .fc{min-height:220px;border-radius:16px;border:3px solid var(--c);background:var(--card);padding:24px;display:grid;place-items:center;text-align:center;font-size:20px;line-height:1.45}
@@ -271,8 +272,8 @@ function home(){
     const badge=sc.g?(sc.a?`<span class="sc ${sc.c===sc.g?'full':''}">${sc.c}/${sc.g}</span>`:`<span class="sc">${sc.g} Qs</span>`):`<span class="sc">${fin?'Done':'Cards'}</span>`;
     h+=`<button class="st ${i===L.length-1?'last':''}" style="--c:${col(i)}" data-act="go" data-i="${i}"><span class="rail"><i class="dot ${fin?'done':''}"></i></span><span class="tx"><b>${l.title}</b><small>${l.ref}</small></span>${badge}</button>`;
     return h}).join('');
-  const lt=S.last!=null&&L[S.last]?L[S.last]:null;
-  app.innerHTML=`<header class="top"><div class="wrap"><h1>Know what to optimize before you optimize</h1><p>An interactive workbook for <i>Inference Engineering</i> by Philip Kiely, covering Chapter 0 (Inference) and Chapter 1 (Prerequisites). Ten stations of short reads, exercises and two hands-on labs.</p><div class="row"><button class="big" data-act="go" data-i="${lt?S.last:0}">${lt?'Continue: '+lt.title:'Start at station 1'} →</button><span class="stat"><b>${done}/${L.length}</b>stations</span><span class="stat"><b>${tc}/${tg}</b>correct</span></div></div></header><main class="map wrap">${rows}<p class="note">Your progress is saved in this browser on this device. The summaries and exercises are original study material based on the book, with page references for further reading.</p></main>`;
+  const lt=S.last!=null&&L[S.last]?L[S.last]:null;const hub=/github\.io$/.test(location.hostname)?`<a class="hub" href="../">← All chapters</a>`:'';
+  app.innerHTML=`<header class="top"><div class="wrap">${hub}<h1>Know what to optimize before you optimize</h1><p>An interactive workbook for <i>Inference Engineering</i> by Philip Kiely, covering Chapter 0 (Inference) and Chapter 1 (Prerequisites). Ten stations of short reads, exercises and two hands-on labs.</p><div class="row"><button class="big" data-act="go" data-i="${lt?S.last:0}">${lt?'Continue: '+lt.title:'Start at station 1'} →</button><span class="stat"><b>${done}/${L.length}</b>stations</span><span class="stat"><b>${tc}/${tg}</b>correct</span></div></div></header><main class="map wrap">${rows}<p class="note">Your progress is saved in this browser on this device. The summaries and exercises are original study material based on the book, with page references for further reading.</p></main>`;
 }
 
 function lesson(){
