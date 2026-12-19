@@ -1,0 +1,13 @@
+# Inference Engineering workbook
+
+Interactive, step-by-step study exercises for *Inference Engineering* by Philip Kiely (Baseten Books, 2026), one chapter at a time.
+
+**Live site:** https://code-ster-123.github.io/inference-engineering-workbook/
+
+| Chapters | What's inside |
+|---|---|
+| [0–1: Inference & Prerequisites](ch00-01/) | 10 stations, 50 scored questions, TTFT/TPS and latency-percentile labs, a voice-agent capstone, 21 flashcards |
+
+Each chapter is a single self-contained HTML file, with no build step. Progress is saved in your browser's localStorage.
+
+The summaries and exercises are original study notes with page references. They don't reproduce the book's text, so get the book for the full material.

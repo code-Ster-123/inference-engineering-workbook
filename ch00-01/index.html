@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inference Engineering · Ch 0–1 workbook</title>
+<meta name="claude:search" content="An interactive study workbook for the opening chapters of the book Inference Engineering: the three layers of inference, shared versus dedicated serving, use cases, model selection, evals, fine-tuning, distillation, and latency metrics like TTFT, TPS and percentiles. Learners move station by station along a metro-map route, reading short summaries and answering quizzes, matching, sorting, ordering and calculation exercises, with two hands-on labs and a flashcard deck. Progress and scores are kept on the device.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0b0b0c,#eef1f5);--mut:light-dark(#5b6170,#9aa3b2);--line:light-dark(#e3e6eb,#29303b);--card:light-dark(#fff,#151a22);--soft:light-dark(#f3f5f8,#1a2029);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--okbg:light-dark(#e7f6ee,#0f2a1d);--badbg:light-dark(#fdecea,#2e1513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap" style="padding-top:40px"><h1 style="font-size:40px;font-weight:800">Inference Engineering · Chapters 0–1</h1><p>Loading the workbook…</p></div></div>
+
+<style>
+.top{background:light-dark(#0b0b0c,#1a2029);color:#fff;padding:36px 0 30px}
+.top h1{font-size:clamp(32px,6vw,50px);font-weight:800;letter-spacing:-.01em}
+.top p{margin:10px 0 0;max-width:60ch;opacity:.8}
+.top .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+.big{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--amber);color:#111;font-weight:700}
+.stat{font-size:15px;opacity:.85}
+.stat b{font-size:22px;margin-right:4px}
+.map{padding:26px 0 60px}
+.st,.ln{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.st{min-height:76px;border:0;background:none;width:100%;text-align:left;padding:0;border-radius:12px}
+.st:hover .tx b{text-decoration:underline}
+.rail{position:relative;align-self:stretch;display:grid;place-items:center}
+.rail::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:10px;margin-left:-5px;background:var(--c)}
+.first .rail::before{top:50%}.last .rail::before{bottom:50%}
+.dot{position:relative;width:26px;height:26px;border-radius:50%;background:var(--bg);border:6px solid var(--c);display:grid;place-items:center}
+.dot.done{background:var(--c)}
+.dot.done::after{content:"";width:7px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.ix{position:relative;width:40px;height:40px;border-radius:12px;background:var(--bg);border:5px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:16px}
+.ln{min-height:64px}
+.ln h2{font-size:22px;font-weight:800}
+.ln small{display:block;color:var(--mut);font-size:14px}
+.tx b{display:block;font-size:18px;font-weight:700;line-height:1.25}
+.tx small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.sc{font-weight:700;font-size:15px;padding:4px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.sc.full{background:var(--okbg);color:var(--green)}
+.note{color:var(--mut);font-size:14px;margin-top:18px}
+</style>
+
+<style>
+.lh{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.lh .wrap{display:flex;gap:12px;align-items:center;padding-top:10px;padding-bottom:10px}
+.back{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:none;font-weight:600;flex:none}
+.lh small{display:block;color:var(--mut);font-size:13px}
+.lh b{display:block;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog{display:flex;gap:3px;padding-bottom:10px}
+.prog i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.prog i.seen{background:var(--mut);opacity:.45}.prog i.ok{background:var(--green)}.prog i.bad{background:var(--red)}
+.prog i.cur{outline:2px solid var(--ink);outline-offset:1px}
+.card{padding-top:26px;padding-bottom:130px}
+.kick{font-size:14px;font-weight:700;color:var(--c);margin:0 0 8px}
+.card h2{font-size:clamp(26px,4.6vw,36px);font-weight:800;margin-bottom:14px}
+.q{font-size:19px;font-weight:600;line-height:1.4;margin:0 0 16px}
+.prose p,.prose li{max-width:66ch}
+.prose ul{padding-left:20px}.prose li{margin:6px 0}
+.prose table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+.prose td,.prose th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.prose th{font-weight:700}
+.ref{color:var(--mut);font-size:14px;margin-top:18px}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--card);line-height:1.4}
+.opt.sel{border-color:var(--ink)}
+.opt.ok{border-color:var(--green);background:var(--okbg)}
+.opt.bad{border-color:var(--red);background:var(--badbg)}
+.opt.miss{border-color:var(--green);border-style:dashed}
+.opt:disabled{cursor:default;color:inherit}
+.hint{color:var(--mut);font-size:14px;margin:-8px 0 14px}
+.mrow,.srow,.orow{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mrow{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+@media(max-width:560px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.mrow span,.srow span{font-weight:600}
+select,input[type=text],textarea{width:100%;min-height:46px;padding:10px 12px;font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:120px;resize:vertical}
+.mk{font-size:14px;font-weight:600}
+.mk.ok{color:var(--green)}.mk.bad{color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.seg button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button.ok{background:var(--green);border-color:var(--green);color:#fff}
+.seg button.bad{background:var(--red);border-color:var(--red);color:#fff}
+.orow{grid-template-columns:32px minmax(0,1fr) auto;align-items:center}
+.orow em{font-style:normal;font-weight:800;font-size:20px;color:var(--c)}
+.ud{display:flex;gap:6px}
+.ud button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:18px}
+.ud button:disabled{opacity:.3}
+.num{display:flex;gap:10px;align-items:center;max-width:360px}
+.num span{font-weight:600;white-space:nowrap}
+.fb{margin-top:20px;padding:16px;border-radius:12px;border-left:6px solid}
+.fb.ok{background:var(--okbg);border-color:var(--green)}
+.fb.bad{background:var(--badbg);border-color:var(--red)}
+.fb p{margin:6px 0 0}
+.fb ol{margin:8px 0 0;padding-left:22px}
+.link{background:none;border:0;padding:0;margin-top:10px;font-weight:700;text-decoration:underline;min-height:44px}
+.model{margin-top:16px;padding:16px;border-radius:12px;background:var(--soft)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.nav .wrap{display:flex;align-items:center;gap:12px}
+.nav span{flex:1;text-align:center;color:var(--mut);font-size:14px}
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:none;font-weight:700}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri:disabled{opacity:.35;cursor:default}
+</style>
+
+<style>
+.lab{display:grid;gap:14px}
+.lab label{display:grid;gap:4px;font-weight:600}
+.lab output{font-weight:800;color:var(--c)}
+input[type=range]{width:100%;height:44px;accent-color:var(--c)}
+.calc{display:flex;flex-wrap:wrap;gap:8px}
+.calc div{padding:10px 14px;border-radius:10px;background:var(--soft);font-size:14px}
+.calc b{display:block;font-size:22px}
+.screen{background:#0b0d12;color:#e9edf3;border-radius:14px;padding:16px;min-height:170px;font-size:16px}
+.screen .bar{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#9aa3b2;margin-bottom:10px}
+.screen p{margin:0}
+.cur{display:inline-block;width:9px;height:1.1em;vertical-align:-3px;background:var(--amber);animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+.chip i{width:14px;height:4px;border-radius:2px}
+.chip b{font-size:18px}
+svg.hist{width:100%;height:220px;display:block}
+.deck{display:grid;gap:12px}
+.fc{min-height:220px;border-radius:16px;border:3px solid var(--c);background:var(--card);padding:24px;display:grid;place-items:center;text-align:center;font-size:20px;line-height:1.45}
+.fc.back{background:var(--soft);font-size:17px}
+.fc small{display:block;color:var(--mut);font-size:13px;margin-bottom:8px}
+.dk{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.score{font-size:clamp(48px,10vw,72px);font-weight:800;line-height:1;color:var(--c)}
+.miss li{margin:6px 0}
+</style>
+
+<script>
+const LINES={0:{n:`Chapter 0`,t:`Inference`,c:`var(--blue)`},1:{n:`Chapter 1`,t:`Prerequisites`,c:`var(--red)`},2:{n:`Capstone`,t:`Put it all together`,c:`var(--amber)`}};
+const L=[
+{id:`l1`,ln:0,title:`The three layers of inference`,ref:`Ch 0 · pp. 17–22`,steps:[
+{t:`learn`,h:`Training makes a model. Inference runs it.`,ref:`Ch 0, pp. 17–19`,b:`<p>A generative model has two phases in its life: <b>training</b> learns the weights from data, and <b>inference</b> serves the finished model to real users in production.</p><p>Classic ML inference was easy. Small models such as XGBoost ran happily on cheap CPUs. Generative models are different: putting weights on a GPU does not, by itself, give you fast and reliable serving at scale. You need three layers working together:</p><ul><li><b>Runtime</b>: make one model on one GPU-backed instance (sometimes several GPUs in that instance) as fast and efficient as possible.</li><li><b>Infrastructure</b>: scale across clusters, regions and clouds, keep uptime high, and don't strand capacity in silos.</li><li><b>Tooling</b>: give the engineers using the platform the right abstraction, so they have enough control without losing productivity.</li></ul>`},
+{t:`sort`,q:`Which layer owns each problem?`,bk:[`Runtime`,`Infra`,`Tooling`],items:[[`Swapping in a faster attention kernel`,0],[`Adding replicas when traffic spikes`,1],[`Deciding which settings engineers can change when they deploy a model`,2],[`Moving traffic to another cloud when a region goes down`,1],[`Running parts of the model at lower precision`,0],[`Designing the deploy API your team uses every day`,2]],why:`Runtime is about one instance running fast. Infrastructure is about many instances spread across places and providers. Tooling is about how engineers work with the whole platform.`},
+{t:`learn`,h:`The runtime toolkit`,ref:`Ch 0, pp. 18–19`,b:`<p>The runtime sits on a deep software stack: CUDA, then PyTorch, then inference engines such as vLLM, SGLang and TensorRT-LLM. Low-level kernels like FlashAttention matter a lot. On top of that stack, six techniques do most of the work:</p><table><tr><th>Technique</th><th>Idea</th></tr><tr><td>Batching</td><td>Serve many requests at once, interleaving them token by token, to raise throughput.</td></tr><tr><td>Caching</td><td>Reuse the KV cache (stored attention results) when requests share a prefix.</td></tr><tr><td>Quantization</td><td>Lower the precision of chosen parts of the model to unlock more compute and use less memory.</td></tr><tr><td>Speculation</td><td>Draft tokens cheaply and verify them, so a single decode pass can emit more than one token.</td></tr><tr><td>Parallelism</td><td>Spread a large model across several GPUs without creating a new bottleneck.</td></tr><tr><td>Disaggregation</td><td>Run prefill and decode on separate workers that scale independently.</td></tr></table><p>These techniques aren't only for LLMs. They also apply to vision-language, embedding, speech recognition, speech synthesis, image and video models.</p>`},
+{t:`match`,q:`Match each technique to a concrete example of it.`,pairs:[[`Batching`,`Many users share every forward pass`],[`Caching`,`A shared system prompt is computed once and reused`],[`Quantization`,`16-bit weights are stored as 8-bit to save memory`],[`Speculation`,`A small draft guesses ahead and the big model checks the guesses`],[`Parallelism`,`A model too big for one GPU is split across eight`],[`Disaggregation`,`Prefill workers and decode workers scale separately`]],why:`Each example is the technique applied in practice. Caching is the one people most often mix up: what gets reused is the attention state of a shared prefix, not the final answer.`},
+{t:`mcq`,q:`Speculation mainly speeds up which phase, and how?`,o:[`Decode: it can produce more than one token per forward pass`,`Prefill: it shortens the prompt before the model reads it`,`Training: it skips gradient steps`,`Networking: it removes round trips between client and server`],a:0,why:`Decode normally produces one token per forward pass. Speculation drafts several tokens and verifies them together, so each pass can yield more than one.`},
+{t:`learn`,h:`Infrastructure changes with scale, and tooling sits on top`,ref:`Ch 0, pp. 19–21`,b:`<p>However well one replica is tuned, traffic will eventually exceed it. That isn't a CUDA problem. It's a <b>systems</b> problem, and the infrastructure layer solves it. The problem changes as you grow:</p><ul><li><b>Autoscaling</b>: deciding when to add or remove replicas, and how to do it quickly.</li><li><b>Capacity</b>: from roughly a few hundred GPUs, one location can't supply enough, so workloads spread across regions and cloud providers.</li><li><b>Silos</b>: some clusters run out of GPUs while others sit idle.</li><li><b>One global pool</b>: every GPU, wherever it is, is treated as a single unified pool of compute.</li></ul><p>Multi-cloud also protects against an outage in any one region or provider, and running close to users cuts end-to-end latency.</p><p>For <b>tooling</b>, one extreme is a black box (upload weights, get an API). The other is raw building blocks (compute, network, disk). The chapter argues for the middle ground: enough control to run critical workloads with confidence, and enough abstraction to work fast.</p>`},
+{t:`order`,q:`Put the infrastructure challenges in the order a growing team meets them.`,items:[`Autoscaling: when to add and remove replicas, and how quickly`,`Capacity: not enough GPUs in one place, so spread across regions and clouds`,`Silos: some clusters starved while others sit idle`,`One global pool: all compute treated as a single resource`]},
+{t:`mcq`,q:`At roughly what fleet size does capacity, rather than autoscaling, become the defining problem?`,o:[`A handful of GPUs`,`A few dozen GPUs`,`A few hundred GPUs`,`Tens of thousands of GPUs`],a:2,why:`From around a few hundred GPUs, getting enough of them becomes the main issue, and that pushes you to use more regions and more clouds.`},
+{t:`mcq`,q:`Your single replica is fully optimized, and then traffic triples. What kind of problem do you have?`,o:[`A CUDA problem: write faster kernels`,`A model problem: pick a different architecture`,`A systems problem for the infrastructure layer`,`A tooling problem: improve the deploy API`],a:2,why:`Runtime work raises the ceiling of one instance, but more traffic than one instance can handle is solved by scaling out, which is infrastructure.`},
+{t:`mcq`,q:`Which developer experience does the chapter recommend for an inference platform?`,o:[`A black box: upload weights, get an API back`,`Raw primitives only: compute, network and disk`,`A middle ground: enough control for critical workloads, enough abstraction to stay productive`,`Whatever the cloud provider offers by default`],a:2,why:`Both extremes fail someone. A black box hides too much to run critical inference with confidence, and raw primitives slow everyone down.`}
+]},
+{id:`l2`,ln:1,title:`Decide what "best" means`,ref:`§1, 1.1 · pp. 25–27`,steps:[
+{t:`learn`,h:`Optimizing means balancing, not maximizing`,ref:`Ch 1 intro, pp. 25–26`,b:`<p>Optimizing means picking the best option from a range. Many performance wins come from trading <b>latency</b>, <b>throughput</b> and <b>quality</b> against each other, so you need to know what "best" means for your product before you start.</p><p>The chapter's sports analogy: a pro football player is big, fast and strong, but not as big as a sumo wrestler or as fast as a sprinter. Their body is tuned to the demands of their position. An inference system should be tuned to its model, product and traffic in the same way. <b>The more constraints you can pin down, the better the result.</b></p><p>Know these five things:</p><ul><li><b>Model requirements</b>: which models need to run.</li><li><b>Application interface</b>: how inputs arrive and what format outputs must take.</li><li><b>Latency budget</b>: how fast the product must respond end to end.</li><li><b>Unit economics</b>: what you can spend per request, per user or per month.</li><li><b>Usage patterns</b>: how many concurrent users you have, and when they show up.</li></ul><p>If these answers are still fuzzy, as they usually are early on, use off-the-shelf APIs. Inference engineering pays off once the requirements become clear at scale.</p>`},
+{t:`match`,q:`Match each question to the requirement it pins down.`,pairs:[[`Which models must we serve?`,`Model requirements`],[`How do inputs arrive, and what shape must outputs take?`,`Application interface`],[`How quickly must the product respond to a user action?`,`Latency budget`],[`What can we afford per request or per user?`,`Unit economics`],[`How many people use it at once, and at what times?`,`Usage patterns`]],why:`Together these five answers are the constraints that every later optimization depends on.`},
+{t:`mcq`,q:`An early-stage team doesn't yet know its latency budget or traffic pattern. What does the chapter suggest?`,o:[`Rent GPUs now so you're ready to scale`,`Use off-the-shelf APIs until the requirements are clear`,`Fine-tune a small model straight away`,`Build an internal inference platform first`],a:1,why:`Dedicated inference only pays off once you know what to optimize for. Until then, APIs keep you moving.`},
+{t:`learn`,h:`Shared inference vs. dedicated deployments`,ref:`§1.1, pp. 26–27`,b:`<p><b>Shared inference</b>: send traffic to a public endpoint and pay per million tokens, or some other unit of usage. <b>Dedicated deployment</b>: rent GPUs (or buy them) and run a service only for your app, paying per GPU-hour.</p><table><tr><th>Shared: upside</th><th>Shared: downside</th></tr><tr><td>No overhead, you pay only for what you use</td><td>Cost grows in a straight line with usage</td></tr><tr><td>No cold starts, the model is always up</td><td>The provider's uptime caps yours, and you share capacity with noisy neighbours</td></tr><tr><td>Almost no engineering, just an API key</td><td>No control over latency, quality or rate limits</td></tr></table><p>Shared vs. dedicated is <b>not</b> the same split as closed vs. open. Shared endpoints exist for open models, and some closed-model labs offer dedicated setups to big customers. Still, a major reason to adopt open models is that they allow unrestricted dedicated inference.</p>`},
+{t:`sort`,q:`Is each statement an upside or a downside of shared inference?`,bk:[`Upside`,`Downside`],items:[[`You pay only for the tokens you use`,0],[`The model is always warm, with no cold starts`,0],[`Getting started takes an API key and little else`,0],[`Your bill grows in step with your traffic`,1],[`Your uptime can't exceed the provider's`,1],[`You can't change rate limits or the latency profile`,1]],why:`The upsides are about convenience and a low starting cost. The downsides are about cost at scale and loss of control.`},
+{t:`learn`,h:`Three reasons to go dedicated, and the price of doing so`,ref:`§1.1, p. 27`,b:`<ul><li><b>Scale</b>: you have so much traffic that paying per GPU is cheaper than paying per million tokens.</li><li><b>Specialization</b>: you run a custom or fine-tuned model, or you need latency or uptime guarantees a shared API won't give you.</li><li><b>Orchestration</b>: your product chains several models in multi-step pipelines, and you want to cut network hops and deployment complexity.</li></ul><p>The price: you now own the inference engineering. You gain flexibility, but you also have more systems to run and a <b>higher minimum monthly spend</b>. Switch only when there's a clear, immediate business need.</p>`},
+{t:`sort`,q:`Which reason for going dedicated does each situation point to?`,bk:[`Scale`,`Special.`,`Orchestr.`],items:[[`Your monthly token bill now costs more than renting the GPUs that would serve it`,0],[`You fine-tuned an 8B model for your domain`,1],[`Speech-to-text, then an LLM, then text-to-speech, each with a different provider, adding network hops every turn`,2],[`You need a P99 latency guarantee the API won't promise`,1],[`One agent action chains three models together`,2]],why:`Scale is about cost per unit at volume. Specialization is about a custom model or guarantees you can't get from an API. Orchestration is about several models working together with as little network overhead as possible.`},
+{t:`num`,q:`These are practice numbers, not figures from the book. Your app processes 3 billion tokens a day on a shared API that charges $0.60 per million tokens. What is the daily bill, in dollars?`,a:1800,tol:1,unit:`$ per day`,why:`3 billion tokens is 3,000 million, and 3,000 × $0.60 = $1,800 a day, about $54k a month. If four rented GPUs at $3/hour could handle the same load, that would be $288 a day. Before you switch, remember to add the engineering time and the higher spending floor.`},
+{t:`mcq`,q:`Which statement about shared vs. dedicated inference is accurate?`,o:[`Shared means closed models and dedicated means open models`,`Open models can be served on shared endpoints, and some closed-model labs offer dedicated setups`,`Dedicated always lowers your minimum monthly spend`,`Shared inference gives you full control over rate limits`],a:1,why:`The two splits overlap, but they're different questions. Going dedicated raises your spending floor, it doesn't lower it.`}
+]},
+{id:`l3`,ln:1,title:`Let the use case decide`,ref:`§1.2–1.2.1 · pp. 27–29`,steps:[
+{t:`learn`,h:`Every decision depends on your use case`,ref:`§1.2, pp. 27–28`,b:`<p>The chapter's analogy: a school coach scouting athletes wants completely different kids depending on the sport. Basketball wants the tallest, gymnastics among the shortest. Your inference system is the same: how it will be used decides how you build it.</p><p>Only two kinds of team have to build for maximum generality:</p><ul><li><b>Foundation model providers</b> selling their own model through a public shared API, which must handle every usage pattern.</li><li><b>Inference platforms</b>, internal or commercial, which must run any model for any use case.</li></ul><p>Most AI-native products are <b>vertical apps</b>, like a code editor or a support agent. If that's you, get specific and add as many constraints as you can.</p>`},
+{t:`mcq`,q:`Which team genuinely needs to build inference for the widest range of usage patterns?`,o:[`A team building a legal-research assistant`,`A team building an internal platform that must run any model for any product team`,`A team building tab completion for one IDE`,`A team building a single customer-support chatbot`],a:1,why:`Inference platforms, along with model providers selling through a public API, can't narrow their scope. Vertical apps can, and should.`},
+{t:`learn`,h:`AI-native app categories and what each one stresses`,ref:`§1.2.1, pp. 28–29`,b:`<table><tr><th>Category</th><th>Example</th><th>What to watch</th></tr><tr><td>Agents</td><td>Sales prospecting agent</td><td>One user action can trigger many inference calls</td></tr><tr><td>Chat</td><td>Support chat with RAG</td><td>A quick first token makes it feel fast</td></tr><tr><td>Voice</td><td>Live translation</td><td>End-to-end latency decides whether the conversation feels natural</td></tr><tr><td>Media</td><td>Virtual try-on</td><td>Output quality traded against speed</td></tr><tr><td>Search</td><td>Legal discovery</td><td>Filling the corpus offline vs. answering user queries online</td></tr><tr><td>RecSys</td><td>Product recommendations</td><td>Steady latency at very high request volume</td></tr><tr><td>Completion</td><td>IDE tab completion</td><td>A whole suggestion delivered at the user's typing speed</td></tr><tr><td>Moderation</td><td>Safety scanning of posts</td><td>High throughput so each check is cheap</td></tr></table>`},
+{t:`match`,q:`Match each category to its main inference concern (part 1).`,pairs:[[`Agents`,`One user action fans out into many model calls`],[`Chat`,`A fast first token makes it feel responsive`],[`Voice`,`The whole round trip must be quick enough for natural conversation`],[`Media`,`Balancing output quality against generation speed`]],why:`Each category stresses a different metric, which is why one set-up rarely suits every product.`},
+{t:`match`,q:`Match each category to its main inference concern (part 2).`,pairs:[[`Search`,`Bulk indexing offline vs. live queries online`],[`RecSys`,`Steady latency under huge request volume`],[`Completion`,`A full suggestion delivered at the pace of typing`],[`Moderation`,`Cheap, high-throughput checks on everything users post`]],why:`Moderation and offline search lean toward throughput, while recommendations and completion care about predictable latency.`},
+{t:`num`,q:`An agent makes 25 LLM calls one after another for a single user click. Each call takes 0.4 s. How many seconds does the user wait for the model calls alone?`,a:10,tol:0.01,unit:`seconds`,why:`25 × 0.4 s = 10 s. In agents, latency per call multiplies, which is why one action fanning out into many calls is the key thing to watch.`},
+{t:`mcq`,q:`Why does a vertical AI app have an edge over a general inference platform when optimizing?`,o:[`It can use bigger GPUs`,`It can add many specific constraints, and constraints unlock better results`,`It doesn't need evals`,`It never needs to scale`],a:1,why:`Narrow, well-known requirements let you specialize the whole system, the same way an athlete trains for one position.`}
+]},
+{id:`l4`,ln:1,title:`Online, offline, and who the customer is`,ref:`§1.2.2–1.2.3 · pp. 29–31`,steps:[
+{t:`learn`,h:`Latency vs. throughput: online vs. offline`,ref:`§1.2.2, pp. 29–30`,b:`<p>The central trade-off: <b>lower latency</b> makes the app faster, and <b>higher throughput</b> makes it cheaper at scale, because fewer GPUs serve the same users.</p><ul><li><b>Online</b> apps (code completion, chat, voice agents) have a person waiting on every call, so optimize for latency.</li><li><b>Offline</b> batch jobs suit high-throughput deployments. Each request may be slow, but the system gets through far more work per hour.</li></ul><p>Offline examples: transcribing a podcast back catalog, processing documents on a schedule, and preparing huge training corpora.</p><p>One model can serve both modes. Whisper, for example, can power live dictation and also bulk transcription. If both have enough volume, run <b>two deployments</b> of the same model: one tuned for latency, one for throughput.</p>`},
+{t:`sort`,q:`Is each workload online or offline?`,bk:[`Online`,`Offline`],items:[[`Real-time dictation in a notes app`,0],[`Transcribing 10 years of podcast episodes`,1],[`Re-embedding every company document each night`,1],[`A voice agent taking support calls`,0],[`Cleaning a web-scale corpus for training`,1],[`Code completion while someone types`,0]],why:`If a person is waiting on the response, it's online. If it's a scheduled or bulk job, it's offline.`},
+{t:`mcq`,q:`You serve the same speech-to-text model for live dictation and for a large nightly transcription job, and both have plenty of volume. What's the most cost-effective set-up?`,o:[`One deployment tuned for latency`,`One deployment tuned for throughput`,`Two deployments of the same model, one tuned for latency and one for throughput`,`Move the nightly job to a shared API`],a:2,why:`Each workload gets the configuration that suits it, and you don't make the batch job pay latency prices.`},
+{t:`learn`,h:`Consumer vs. B2B, and compliance`,ref:`§1.2.3, pp. 30–31`,b:`<p><b>Consumer apps</b> are very cost-sensitive and their usage is hard to predict. A viral launch can multiply traffic overnight. Prioritize marginal cost and flexibility, and keep latency and availability decent.</p><p><b>B2B products</b> usually have better margins and steadier usage, but they need high availability and consistently low latency, especially when they sit in a customer's revenue path. Prioritize latency and uptime, with cost and scale as secondary concerns.</p><p>Either way, <b>compliance</b> can limit where and how you run:</p><ul><li><b>Data sovereignty</b>: are your GPUs in a region where you're allowed to send this user's data?</li><li><b>User privacy</b>: are model inputs and outputs kept private and secure?</li><li><b>Regulatory compliance</b>: are you and your providers compliant with the relevant rules?</li></ul><p>Work with your security and legal teams on all three.</p>`},
+{t:`sort`,q:`Is each statement more typical of consumer or B2B inference?`,bk:[`Consumer`,`B2B`],items:[[`Marginal cost is the top priority`,0],[`One launch can spike usage overnight`,0],[`Consistently low latency inside a revenue-critical workflow`,1],[`Downtime is close to unacceptable`,1],[`Stable usage and healthier margins`,1],[`Flexibility to scale up and down quickly`,0]],why:`Consumer means cost and flexibility come first. B2B means latency and uptime come first.`},
+{t:`match`,q:`Match each compliance question to its name.`,pairs:[[`Are our GPUs in a region where we may send this user's data?`,`Data sovereignty`],[`Are prompts and outputs kept private and secure?`,`User privacy`],[`Do we and our providers meet the relevant rules?`,`Regulatory compliance`]],why:`Each of these can rule out some regions, clouds or providers before you've optimized anything.`},
+{t:`open`,q:`Your consumer photo app goes viral overnight and traffic jumps 20×. Using this chapter, what do you prioritize and why?`,model:`<p>Consumer apps are cost-sensitive and spiky, so prioritize <b>marginal cost and flexibility</b>: scale capacity up fast, keep cost per request under control, and accept latency and availability that are good rather than perfect. If you're on a shared API, the spike shows up straight away as cost that grows with usage. If the higher traffic lasts, that's the "scale" reason to consider dedicated GPUs. Also check whether any new users are in regions that raise data-sovereignty questions.</p>`}
+]},
+{id:`l5`,ln:1,title:`Choose and evaluate the model`,ref:`§1.3–1.3.1 · pp. 31–32`,steps:[
+{t:`learn`,h:`The biggest performance decision is the model`,ref:`§1.3, p. 31`,b:`<p>If everything else is equal (hardware, runtime, optimizations), a smaller model is faster and cheaper to serve than a larger one. That makes <b>which model you pick</b> a more important decision than which engine or speculation method you use.</p><ul><li><b>Before product-market fit</b>: use pay-per-token APIs for strong frontier models. Running your own inference isn't worth it yet.</li><li><b>At scale</b>: find, or build, the smallest and easiest-to-run model that's smart enough for the task. Sometimes that's still a trillion-parameter model, but it's always worth checking.</li></ul><p>Your choice also limits which optimizations you can use. Inference engines support some architectures much better than others, so <b>stick with popular architectures</b> to get strong tooling support.</p>`},
+{t:`mcq`,q:`According to the chapter, what's the single most important decision in model performance optimization?`,o:[`Which inference engine to run`,`Which speculative decoding algorithm to use`,`Which model you choose to serve`,`Which GPU generation to rent`],a:2,why:`A smaller model that's good enough beats any amount of tuning on a larger one.`},
+{t:`mcq`,q:`Why should you favour a popular model architecture?`,o:[`Popular models always score higher on benchmarks`,`Inference engines and performance tools support popular architectures far better`,`Popular architectures don't need evals`,`They're always smaller`],a:1,why:`Support for an architecture varies between engines. If you pick an unusual one, many optimizations may simply not be available.`},
+{t:`learn`,h:`Evals: measure intelligence for your product`,ref:`§1.3.1, pp. 31–32`,b:`<p><b>Evals</b> measure model quality systematically. They're a prerequisite for inference engineering because they help you:</p><ul><li><b>Spend time wisely</b>: confirm the model is actually useful before you work on making it fast.</li><li><b>Set a baseline</b>: some optimizations can lower quality, so you need something to compare against.</li></ul><p><b>Benchmarks</b> like MMLU or SWE-bench measure common tasks. They're good for shortlisting but are saturated and can be gamed. Goodhart's law says that a measure stops being useful once it becomes a target, and labs are strongly motivated to post record benchmark scores. Head-to-head Elo ratings are a better general signal, but nothing replaces measuring the model on <i>your</i> application.</p><p>Tips: look at your data, focus on the hardest problems the model has to solve, and use existing eval tools instead of building your own.</p>`},
+{t:`multi`,q:`Why do evals matter to an inference engineer specifically? Select all that apply.`,o:[`They confirm the model is useful before you invest in making it fast`,`They give a quality baseline for optimizations that might hurt quality`,`They replace the need to measure latency`,`They prove the model leads public leaderboards`],a:[0,1],why:`Evals measure quality, not speed. A strong leaderboard position is a benchmark result, not an eval of your product.`},
+{t:`mcq`,q:`A new model release posts record scores on a popular benchmark, but it does worse on your product's hardest cases. Which idea explains this best?`,o:[`Goodhart's law: once a measure becomes a target, it stops being a good measure`,`Distillation removed its knowledge`,`It was quantized too aggressively`,`Its time to first token is too high`],a:0,why:`Labs optimize for headline benchmarks, so those scores tell you less and less about how a model does on your specific task.`},
+{t:`sort`,q:`Is each one a general benchmark or a product-specific eval?`,bk:[`Benchmark`,`Eval`],items:[[`MMLU score`,0],[`SWE-bench result`,0],[`200 real support tickets graded against your own rubric`,1],[`Your hardest text-to-SQL queries taken from production logs`,1],[`A public leaderboard ranking`,0]],why:`Evals are built around your product, domain and tasks. Benchmarks measure common, shared tasks.`}
+]},
+{id:`l6`,ln:1,title:`Make the model smaller`,ref:`§1.3.2–1.3.3 · pp. 32–35`,steps:[
+{t:`learn`,h:`Fine-tuning for domain-specific quality`,ref:`§1.3.2, pp. 32–33`,b:`<p><b>Fine-tuning</b> adapts a pre-trained model to a use case by training it on new data. The architecture stays the same and the weight values change.</p><p>If a small fine-tuned model passes your evals, latency and cost targets become much easier to hit.</p><p>The chapter's example is text-to-SQL. General coding models write good SQL but have hundreds of billions of parameters. SQL is a narrow, constrained language, so a fine-tuned model of just a few billion parameters can match them on this one task.</p><p>That's an extreme case. It works because of three things: a <b>cleanly scoped domain</b>, <b>strong eval criteria</b>, and <b>high-quality labelled data</b>.</p>`},
+{t:`mcq`,q:`Why is text-to-SQL such a good candidate for a tiny fine-tuned model?`,o:[`SQL is a constrained language and the task is narrowly scoped`,`SQL needs no evals`,`Big models can't write SQL`,`Fine-tuning changes the model's architecture to suit SQL`],a:0,why:`A narrow output space plus clear evals and good labelled data is what makes a big reduction in model size possible. Fine-tuning changes the weights, not the architecture.`},
+{t:`learn`,h:`Distillation: a big teacher and a small student`,ref:`§1.3.3, pp. 33–35`,b:`<p><b>Distillation</b> trains a small <b>student</b> model to imitate a large <b>teacher</b>. Fine-tuning on synthetic input–output pairs shows the student only the teacher's final answers. Distillation shows it the teacher's full <b>probability distributions</b>.</p><p>Fine-tuning teaches skill in a domain. Distillation teaches the student to behave like the teacher, flaws included.</p><ul><li>Distillation is used much less than fine-tuning in practice.</li><li>When a lab releases a family of model sizes, the small ones usually aren't distilled from the large one. They're trained separately so the big model's biases don't limit them.</li><li>When only a big model exists, distillation can make it more accessible.</li></ul><p>Example: in January 2025 DeepSeek released R1 (671B parameters) along with distilled versions built on Llama 3 and Qwen 2.5. The distills reasoned in a similar way but scored lower, and because they used popular architectures, they could use all the existing performance work for those architectures.</p>`},
+{t:`mcq`,q:`What's the key difference between distillation and fine-tuning on synthetic data?`,o:[`Distillation shows the student the teacher's probability distributions, not just its final answers`,`Distillation needs no data at all`,`Fine-tuning always produces a smaller model`,`Distillation changes the teacher's weights`],a:0,why:`The full distribution carries much more signal, including how confident the teacher is in each alternative, than the single answer it finally gives.`},
+{t:`sort`,q:`Does each statement describe fine-tuning or distillation?`,bk:[`Fine-tuning`,`Distillation`],items:[[`The goal is better quality in one specific domain`,0],[`The student copies the teacher's behaviour, flaws included`,1],[`It learns from the teacher's probability distributions`,1],[`Used far more often in practice`,0],[`Brought R1's reasoning style to Llama and Qwen architectures`,1],[`A few-billion-parameter text-to-SQL model matching a giant one`,0]],why:`Fine-tuning is domain adaptation with new data. Distillation is imitation of a teacher's whole output distribution.`},
+{t:`mcq`,q:`Why do frontier labs usually train each size in a model family separately instead of distilling from the largest?`,o:[`Distillation is too expensive for labs`,`To stop the large model's biases from limiting the smaller ones`,`Small models can't learn from probability distributions`,`Regulators require it`],a:1,why:`A student inherits its teacher's flaws. Training separately avoids carrying those flaws into every size.`},
+{t:`mcq`,q:`Besides being smaller, what practical advantage did the DeepSeek-R1 distills get from being built on Llama 3 and Qwen 2.5?`,o:[`Higher benchmark scores than R1`,`They could use existing performance work for those popular architectures`,`They needed no GPUs`,`They were closed-weight`],a:1,why:`This is the "stick with popular architectures" lesson again: the inference tooling already supported them well.`}
+]},
+{id:`l7`,ln:1,title:`TTFT, TPS and ITL`,ref:`§1.4 · pp. 35–36`,steps:[
+{t:`learn`,h:`The two headline LLM metrics`,ref:`§1.4, pp. 35–36`,b:`<table><tr><th></th><th>Time to first token (TTFT)</th><th>Tokens per second (TPS)</th></tr><tr><td>Question</td><td>How long until a streaming user sees the first token?</td><td>How many tokens per second does the user get after that?</td></tr><tr><td>Driven by</td><td>Prefill, which is <b>compute-bound</b></td><td>Decode, which is <b>memory-bandwidth-bound</b></td></tr><tr><td>Better means</td><td>Lower</td><td>Higher</td></tr></table><p>TPS is ambiguous: it can mean speed for one user or output for the whole service. When it matters, use precise terms:</p><ul><li><b>Perceived TPS</b>: tokens per second for each user after the first token. A latency metric.</li><li><b>Total TPS</b>: all tokens the service generates each second. A throughput metric.</li><li><b>Inter-token latency (ITL)</b>: the time between consecutive tokens. 10 ms ITL means 100 tokens per second for each user.</li></ul><p>TTFT and TPS suit streamed output, like chat. For something like an agent's tool call, where single tokens aren't useful on their own, measure <b>total response time</b> instead.</p>`},
+{t:`lab`,kind:`stream`,h:`Lab: feel TTFT and TPS`,q:`Drag the sliders, then press play. Notice that a long wait before the first token feels very different from a slow stream, even when the total time is the same.`},
+{t:`num`,q:`A user sees an inter-token latency of 25 ms. What is their perceived TPS?`,a:40,tol:0.01,unit:`tokens/s`,why:`1000 ms ÷ 25 ms = 40 tokens per second. The book's reference point is 10 ms ITL = 100 tokens per second.`},
+{t:`num`,q:`32 users are streaming at the same time, each at a perceived 50 tokens/s. What is the service's total TPS?`,a:1600,tol:0.5,unit:`tokens/s`,why:`32 × 50 = 1,600 tokens per second for the service. Each user still experiences 50. Batching more users usually raises total TPS while perceived TPS for each user drops a little.`},
+{t:`num`,q:`TTFT is 400 ms and ITL is 20 ms. How many seconds until all 201 output tokens have arrived?`,a:4.4,tol:0.01,unit:`seconds`,why:`The first token arrives at 400 ms. The remaining 200 tokens take 200 × 20 ms = 4,000 ms. The total is 4,400 ms, or 4.4 s.`},
+{t:`mcq`,q:`An agent calls the model to produce a JSON tool call, and nothing is shown until the JSON is complete. Which metric matters?`,o:[`TTFT`,`Perceived TPS`,`Total response time`,`Total TPS`],a:2,why:`Individual tokens are useless here. Only the complete response counts, so measure the full response time.`},
+{t:`sort`,q:`Is each metric about latency or throughput?`,bk:[`Latency`,`Throughput`],items:[[`Perceived TPS`,0],[`Total TPS`,1],[`Time to first token`,0],[`Inter-token latency`,0],[`Tokens generated per hour across the cluster`,1]],why:`Metrics about one user's experience measure latency. Metrics about the service's total output measure throughput.`},
+{t:`mcq`,q:`TTFT is mostly set by which phase, and what limits it?`,o:[`Prefill, limited by compute`,`Decode, limited by memory bandwidth`,`Prefill, limited by network`,`Decode, limited by compute`],a:0,why:`Prefill processes the whole prompt in one compute-heavy pass. Decode then generates tokens one at a time and is limited by memory bandwidth, which is what drives TPS.`}
+]},
+{id:`l8`,ln:1,title:`Percentiles and end-to-end latency`,ref:`§1.4.1–1.4.2 · pp. 36–37`,steps:[
+{t:`learn`,h:`Averages hide the slow requests`,ref:`§1.4.1, pp. 36–37`,b:`<p>LLM response times are <b>right-skewed</b>: most cluster around a typical value, but a long tail of outliers takes much longer. Those outliers drag the <b>mean above the median</b>, and they hurt trust. A product doesn't feel fast if one request in ten stalls for several seconds.</p><p>So inference engineers measure latency in percentiles:</p><table><tr><th>Metric</th><th>Meaning</th><th>Slower than this</th></tr><tr><td>P50</td><td>Median</td><td>1 in 2 requests</td></tr><tr><td>P90</td><td>90th percentile</td><td>1 in 10</td></tr><tr><td>P95</td><td>95th percentile</td><td>1 in 20</td></tr><tr><td>P99</td><td>99th percentile</td><td>1 in 100</td></tr></table><p>Lowering the average helps, but good performance work also targets <b>P90 and P99</b>, which is what makes the experience reliable.</p>`},
+{t:`lab`,kind:`pct`,h:`Lab: watch the tail move the numbers`,q:`This is simulated latency for 2,000 requests. Widen the spread or add slow outliers, then compare how much P50, the mean, P90 and P99 each move.`},
+{t:`mcq`,q:`Why is mean latency usually higher than P50 for LLM serving?`,o:[`The distribution is right-skewed, and slow outliers pull the mean up`,`The median ignores half of the requests`,`P50 is measured only on the GPU`,`The mean excludes the first token`],a:0,why:`A few very slow requests raise the mean a lot but barely move the median.`},
+{t:`num`,q:`You serve 10,000 requests an hour. About how many of them are slower than your P99?`,a:100,tol:0.5,unit:`requests`,why:`1 in 100 requests is slower than P99, so 10,000 × 1% = 100 slow requests every hour. That's 100 frustrated users, not a rounding error.`},
+{t:`num`,q:`P95 means "1 in N requests is slower." What is N?`,a:20,tol:0,unit:``,why:`5% of requests are slower than P95, which is 1 in 20.`},
+{t:`mcq`,q:`Team A cuts mean latency by 20% but P99 stays at 6 s. Team B leaves the mean unchanged but cuts P99 from 6 s to 2 s. Which change does the chapter suggest matters more for a reliable experience?`,o:[`Team A, because the mean represents typical users`,`Team B, because it removes the stalls that damage trust`,`Neither, because only TTFT matters`,`They're equivalent`],a:1,why:`The occasional multi-second stall is what users remember. Cutting the tail is what makes a product feel dependable.`},
+{t:`learn`,h:`Inference-only vs. end-to-end`,ref:`§1.4.2, p. 37`,b:`<p>Check whether a metric covers only <b>inference time</b> (the GPU time spent generating tokens) or the whole <b>end-to-end</b> trip, including network latency and time spent waiting in a queue.</p><ul><li>Inference time tells you whether your model performance work is effective.</li><li>End-to-end time tells you how fast the app feels to users.</li></ul><p>If inference is fast but end-to-end is slow, stop tuning the model and look at the <b>infrastructure</b>.</p>`},
+{t:`mcq`,q:`GPU-side inference P50 is 250 ms, but end-to-end P50 is 1.9 s. Where should you focus first?`,o:[`Quantize the model further`,`Try a different speculation algorithm`,`Infrastructure: network, queueing, routing and scaling`,`Fine-tune a smaller model`],a:2,why:`The model accounts for a small share of the time. The other ~1.65 s is outside the model, which is the case where the chapter says to work on infrastructure.`},
+{t:`open`,q:`In the same case (250 ms on the GPU, 1.9 s end to end), list where the missing ~1.65 s might be.`,model:`<p>The chapter's pointer is to look at <b>infrastructure</b>, meaning network and queue time. Common places to check, from general practice:</p><ul><li><b>Queueing</b>: replicas are saturated and autoscaling adds capacity too slowly.</li><li><b>Cold starts</b>: requests arrive while new replicas are still loading weights.</li><li><b>Network distance</b>: the GPUs are far from users, and running in a closer region would help.</li><li><b>Extra hops</b>: gateways, auth, or other models called in sequence in a pipeline.</li><li><b>Pre- and post-processing</b> or client overhead outside the GPU.</li></ul><p>Measure each stage separately instead of guessing.</p>`}
+]},
+{id:`l9`,ln:2,title:`Capstone: plan a voice agent`,ref:`Uses all of Ch 1`,steps:[
+{t:`learn`,h:`The brief`,ref:`Practice scenario. The numbers are made up for this exercise.`,b:`<p>A company sells a <b>real-time voice interviewing agent</b> to recruiting teams. Each turn runs speech-to-text (ASR), then an LLM, then text-to-speech (TTS).</p><ul><li>Target: the agent starts speaking within <b>800 ms at P90</b> after the candidate stops talking.</li><li>Today: three different shared APIs, one per model.</li><li>Volume: about 40,000 interviews a month, and growing steadily.</li><li>They also want every recorded interview transcribed overnight into searchable notes.</li></ul><p>Use the chapter to plan what they should do.</p>`},
+{t:`num`,q:`P90 budget: network and routing take 80 ms, queueing 40 ms, the ASR final transcript 150 ms, and TTS first audio 120 ms. How many ms are left for the LLM's TTFT within the 800 ms target?`,a:410,tol:0.5,unit:`ms`,why:`800 − 80 − 40 − 150 − 120 = 410 ms. Working back from the end-to-end target gives each stage its own latency budget.`},
+{t:`mcq`,q:`What should be the headline LLM metric for this product?`,o:[`Total TPS across the cluster`,`TTFT measured at P90`,`Mean total response time`,`Benchmark score on MMLU`],a:1,why:`Speech can start as soon as the first tokens arrive, so the first token is what users wait for. P90 matters because occasional stalls ruin a conversation.`},
+{t:`mcq`,q:`Calling three providers adds network hops on every turn. Which reason for going dedicated does that point to?`,o:[`Scale`,`Specialization`,`Orchestration`,`Distillation`],a:2,why:`Running a multi-model pipeline in one place cuts network latency and deployment complexity, which is orchestration.`},
+{t:`sort`,q:`As a B2B product, which concerns come first and which come second?`,bk:[`Primary`,`Secondary`],items:[[`Consistently low latency`,0],[`High uptime`,0],[`Cost per interview`,1],[`Absorbing a viral overnight spike`,1]],why:`For B2B, the chapter says to favour latency and uptime, with cost and scale as important secondary concerns.`},
+{t:`mcq`,q:`What's the right set-up for the nightly transcription of recorded interviews?`,o:[`Send them through the real-time ASR deployment`,`A separate deployment of the same ASR model, tuned for throughput`,`Skip transcription and summarize the audio directly`,`Use the LLM to transcribe`],a:1,why:`This is the online/offline split again: with enough volume, two deployments of the same model, each tuned for its own job.`},
+{t:`multi`,q:`What should they have in place before moving to dedicated GPUs? Select all that apply.`,o:[`Evals with a quality baseline for their interview task`,`A clear latency budget for each stage`,`A clear, immediate business need for the switch`,`Their own custom CUDA kernels`],a:[0,1,2],why:`Evals, a latency budget and a real business case are all prerequisites. Custom kernels are runtime work that comes much later, if ever.`},
+{t:`mcq`,q:`After the move, the LLM's GPU-side TTFT P90 is 300 ms but the end-to-end P90 is 1.4 s. What comes next?`,o:[`Quantize the LLM`,`Switch to a bigger model`,`Investigate infrastructure: queueing, scaling, region placement and hops`,`Raise the batch size`],a:2,why:`The model is within its budget, so the delay is somewhere else in the system.`},
+{t:`open`,q:`Write your recommendation in 3–4 sentences, as if to the team's lead.`,model:`<p>Example: "Keep using shared APIs for now only if volume and latency needs stay where they are. But the 800 ms P90 target and three cross-provider hops per turn make a strong case for dedicated, co-located deployments of ASR, LLM and TTS (orchestration, plus specialization for latency). Before switching, build evals on real interview turns to set a quality baseline, then choose the smallest popular-architecture LLM that passes them and fits a ~410 ms TTFT budget. Run nightly transcription on a separate throughput-tuned ASR deployment, and track P90 and P99 end-to-end latency, not averages."</p>`}
+]},
+{id:`l10`,ln:2,title:`Review deck`,ref:`Flashcards for Ch 0–1`,steps:[
+{t:`cards`,h:`Flashcards`,cards:[[`Inference`,`Serving a trained generative model to users in production. The second phase after training.`],[`Runtime layer`,`Making one model on one GPU-backed instance as fast and efficient as possible.`],[`Infrastructure layer`,`Scaling across clusters, regions and clouds with high uptime and no silos.`],[`Tooling layer`,`The abstraction engineers use: a balance between control and productivity.`],[`Batching`,`Interleaving many requests token by token so they share each forward pass.`],[`KV cache reuse`,`Reusing stored attention results for requests that share a prefix.`],[`Quantization`,`Lowering the precision of parts of the model to save memory and gain compute.`],[`Speculation`,`Drafting and verifying tokens so each decode pass can emit more than one token.`],[`Disaggregation`,`Splitting prefill and decode onto independently scaling workers.`],[`Shared inference`,`A public API priced per token: easy to start, cost grows linearly, little control.`],[`Dedicated deployment`,`Your own GPUs priced per hour. Choose it for scale, specialization or orchestration.`],[`Evals`,`Product-specific measures of model quality, used to check usefulness and set a quality baseline.`],[`Goodhart's law`,`When a measure becomes a target, it stops being a good measure.`],[`Fine-tuning`,`Adapting a pre-trained model with new data. Same architecture, new weights.`],[`Distillation`,`A student learns from a teacher's probability distributions and imitates its behaviour.`],[`TTFT`,`Time to first token. Set by prefill, which is compute-bound.`],[`Perceived TPS`,`Tokens per second each user sees after the first token. A latency metric.`],[`Total TPS`,`Tokens per second across the whole service. A throughput metric.`],[`ITL`,`Inter-token latency. 10 ms ITL = 100 tokens per second.`],[`P99`,`The latency that 1 in 100 requests exceeds.`],[`End-to-end latency`,`Inference time plus network and queue time: what users actually feel.`]]}
+]}
+];
+</script>
+
+<script>
+{
+const app=document.getElementById('app');
+const LS='ie-wb-ch01-v1';
+let S={ans:{},pos:{l:null,s:0},fin:{},at:{},last:null};
+let T={},raf=0;
+const typeName={mcq:`Quick check`,multi:`Select all`,match:`Match`,order:`Put in order`,sort:`Sort`,num:`Calculate`,open:`Think it through`,lab:`Lab`,cards:`Review`};
+const graded=s=>[`mcq`,`multi`,`match`,`order`,`sort`,`num`].includes(s.t);
+const key=(li,si)=>L[li].id+':'+si;
+const stepsOf=li=>[...L[li].steps,{t:`end`}];
+const col=li=>LINES[L[li].ln].c;
+
+function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296}}
+function perm(n,seed){const r=rng(seed),b=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}if(n>1&&b.every((v,i)=>v===i))b.reverse();return b}
+
+function score(li){let g=0,c=0,a=0;L[li].steps.forEach((s,i)=>{if(!graded(s))return;g++;const r=S.ans[key(li,i)];if(r){a++;if(r.ok)c++}});return{g,c,a}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+
+function home(){
+  let tg=0,tc=0,done=0,prev=null;
+  const rows=L.map((l,i)=>{
+    const sc=score(i);tg+=sc.g;tc+=sc.c;if(S.fin[l.id])done++;
+    let h='';
+    if(l.ln!==prev){const ln=LINES[l.ln];h+=`<div class="ln ${i===0?'first':''}" style="--c:${prev==null?ln.c:LINES[prev].c}"><span class="rail"><span class="ix">${l.ln===2?'★':l.ln}</span></span><div><h2>${ln.n}: ${ln.t}</h2></div><span></span></div>`;prev=l.ln}
+    const fin=S.fin[l.id];
+    const badge=sc.g?(sc.a?`<span class="sc ${sc.c===sc.g?'full':''}">${sc.c}/${sc.g}</span>`:`<span class="sc">${sc.g} Qs</span>`):`<span class="sc">${fin?'Done':'Cards'}</span>`;
+    h+=`<button class="st ${i===L.length-1?'last':''}" style="--c:${col(i)}" data-act="go" data-i="${i}"><span class="rail"><i class="dot ${fin?'done':''}"></i></span><span class="tx"><b>${l.title}</b><small>${l.ref}</small></span>${badge}</button>`;
+    return h}).join('');
+  const lt=S.last!=null&&L[S.last]?L[S.last]:null;
+  app.innerHTML=`<header class="top"><div class="wrap"><h1>Know what to optimize before you optimize</h1><p>An interactive workbook for <i>Inference Engineering</i> by Philip Kiely, covering Chapter 0 (Inference) and Chapter 1 (Prerequisites). Ten stations of short reads, exercises and two hands-on labs.</p><div class="row"><button class="big" data-act="go" data-i="${lt?S.last:0}">${lt?'Continue: '+lt.title:'Start at station 1'} →</button><span class="stat"><b>${done}/${L.length}</b>stations</span><span class="stat"><b>${tc}/${tg}</b>correct</span></div></div></header><main class="map wrap">${rows}<p class="note">Your progress is saved in this browser on this device. The summaries and exercises are original study material based on the book, with page references for further reading.</p></main>`;
+}
+
+function lesson(){
+  const li=S.pos.l,st=stepsOf(li),si=Math.min(S.pos.s,st.length-1),s=st[si],k=key(li,si),r=S.ans[k];
+  if(T._k!==k){T=r?JSON.parse(JSON.stringify(r.v)):{};T._k=k}
+  S.at[L[li].id]=si;S.last=li;
+  if(s.t===`end`)S.fin[L[li].id]=1;
+  const prog=st.map((x,i)=>{const rr=S.ans[key(li,i)];let c=graded(x)?(rr?(rr.ok?'ok':'bad'):''):(i<si||S.fin[L[li].id]?'seen':'');return`<i class="${c} ${i===si?'cur':''}"></i>`}).join('');
+  const lk=!!r;
+  let body=R[s.t](s,k,lk,li);
+  if(graded(s)&&r)body+=fb(s,r.ok);
+  let pri;
+  if(s.t===`end`)pri=li<L.length-1?`<button class="btn pri" data-act="nextl">Next station →</button>`:`<button class="btn pri" data-act="map">Back to map</button>`;
+  else if(graded(s)&&!r)pri=`<button class="btn pri" data-act="check" ${ready(s)?'':'disabled'}>Check</button>`;
+  else pri=`<button class="btn pri" data-act="next">Next →</button>`;
+  app.innerHTML=`<header class="lh" style="--c:${col(li)}"><div class="wrap"><button class="back" data-act="map" aria-label="Back to map">← Map</button><div><small>${LINES[L[li].ln].n} · Station ${li+1} of ${L.length}</small><b>${L[li].title}</b></div></div><div class="wrap prog" aria-hidden="true">${prog}</div></header><main class="wrap card" id="card" style="--c:${col(li)}">${body}</main><nav class="nav"><div class="wrap"><button class="btn" data-act="prev">← Back</button><span>${si+1} / ${st.length}</span>${pri}</div></nav>`;
+  if(s.t===`lab`)(s.kind===`stream`?initStream:initPct)();
+}
+
+function ready(s){
+  if(s.t===`mcq`)return T.sel!=null;
+  if(s.t===`multi`)return(T.sel||[]).length>0;
+  if(s.t===`match`)return s.pairs.every((p,i)=>T.m&&T.m[i]!=null&&T.m[i]!=='');
+  if(s.t===`sort`)return s.items.every((p,i)=>T.s&&T.s[i]!=null);
+  if(s.t===`num`)return T.n!=null&&!isNaN(parseNum(T.n));
+  return true}
+const parseNum=v=>parseFloat(String(v).replace(/[,$\s]/g,''));
+function grade(s){
+  if(s.t===`mcq`)return T.sel===s.a;
+  if(s.t===`multi`)return[...T.sel].sort().join()===[...s.a].sort().join();
+  if(s.t===`match`)return s.pairs.every((p,i)=>+T.m[i]===i);
+  if(s.t===`order`)return T.o.every((v,i)=>v===i);
+  if(s.t===`sort`)return s.items.every((it,i)=>T.s[i]===it[1]);
+  if(s.t===`num`)return Math.abs(parseNum(T.n)-s.a)<=(s.tol||0)+1e-9;
+  return true}
+function fb(s,ok){
+  let x='';
+  if(!ok&&s.t===`num`)x=`<p>Answer: <b>${s.a.toLocaleString()} ${s.unit}</b></p>`;
+  if(!ok&&s.t===`order`)x=`<p>Correct order:</p><ol>${s.items.map(t=>`<li>${t}</li>`).join('')}</ol>`;
+  const why=s.why?`<p>${s.why}</p>`:'';
+  return`<div class="fb ${ok?'ok':'bad'}" role="status"><b>${ok?'Correct.':'Not quite.'}</b>${x}${why}<button class="link" data-act="retry">Try this one again</button></div>`}
+
+const R={
+learn:(s)=>`<p class="kick">Read · ${s.ref}</p><h2>${s.h}</h2><div class="prose">${s.b}</div>`,
+mcq:(s,k,lk)=>{const p=perm(s.o.length,k);return`<p class="kick">${typeName.mcq}</p><p class="q">${s.q}</p><div class="opts">${p.map(i=>{let c=T.sel===i?'sel':'';if(lk){if(i===s.a)c='ok';else if(T.sel===i)c='bad'}return`<button class="opt ${c}" data-act="pick" data-i="${i}" ${lk?'disabled':''}>${s.o[i]}</button>`}).join('')}</div>`},
+multi:(s,k,lk)=>{const p=perm(s.o.length,k),sel=T.sel||[];return`<p class="kick">${typeName.multi}</p><p class="q">${s.q}</p><div class="opts">${p.map(i=>{const on=sel.includes(i),right=s.a.includes(i);let c=on?'sel':'';if(lk){c=on?(right?'ok':'bad'):(right?'miss':'')}return`<button class="opt ${c}" data-act="tog" data-i="${i}" aria-pressed="${on}" ${lk?'disabled':''}>${on?'☑':'☐'}&nbsp; ${s.o[i]}</button>`}).join('')}</div>`},
+match:(s,k,lk)=>{const p=perm(s.pairs.length,k);T.m=T.m||{};return`<p class="kick">${typeName.match}</p><p class="q">${s.q}</p>${s.pairs.map((pr,i)=>{const v=T.m[i]??'';let mk='';if(lk)mk=+v===i?`<span class="mk ok">✓ Correct</span>`:`<span class="mk bad">✗ Correct match: ${pr[1]}</span>`;return`<div class="mrow"><span>${pr[0]}</span><div><select id="m-${k}-${i}" data-act="match" data-i="${i}" ${lk?'disabled':''} aria-label="Match for ${pr[0]}"><option value="">Choose…</option>${p.map(j=>`<option value="${j}" ${String(v)===String(j)?'selected':''}>${s.pairs[j][1]}</option>`).join('')}</select>${mk}</div></div>`}).join('')}`},
+order:(s,k,lk)=>{if(!T.o)T.o=perm(s.items.length,k);const n=T.o.length;return`<p class="kick">${typeName.order}</p><p class="q">${s.q}</p><p class="hint">Use the arrows to reorder, first at the top.</p>${T.o.map((v,i)=>`<div class="orow"><em>${i+1}</em><span>${s.items[v]}${lk?(v===i?' <span class="mk ok">✓</span>':' <span class="mk bad">✗</span>'):''}</span><span class="ud"><button data-act="up" data-i="${i}" aria-label="Move up" ${lk||i===0?'disabled':''}>↑</button><button data-act="down" data-i="${i}" aria-label="Move down" ${lk||i===n-1?'disabled':''}>↓</button></span></div>`).join('')}`},
+sort:(s,k,lk)=>{const p=perm(s.items.length,k);T.s=T.s||{};return`<p class="kick">${typeName.sort}</p><p class="q">${s.q}</p>${p.map(i=>{const it=s.items[i],v=T.s[i];return`<div class="srow"><span>${it[0]}</span><div class="seg" role="group">${s.bk.map((b,j)=>{let c=v===j?'sel':'';if(lk){if(j===it[1]&&v===j)c='ok';else if(v===j)c='bad'}return`<button class="${c}" data-act="bk" data-i="${i}" data-b="${j}" aria-pressed="${v===j}" ${lk?'disabled':''}>${b}</button>`}).join('')}</div>${lk&&v!==it[1]?`<span class="mk bad">Belongs in: ${s.bk[it[1]]}</span>`:''}</div>`}).join('')}`},
+num:(s,k,lk)=>`<p class="kick">${typeName.num}</p><p class="q">${s.q}</p><div class="num"><input type="text" inputmode="decimal" id="n-${k}" data-act="num" value="${T.n??''}" ${lk?'disabled':''} aria-label="Your answer" autocomplete="off"><span>${s.unit}</span></div>`,
+open:(s,k)=>`<p class="kick">${typeName.open}</p><p class="q">${s.q}</p><textarea id="t-${k}" data-act="txt" placeholder="Write your answer before you look at the model answer…">${(T.txt||'').replace(/</g,'&lt;')}</textarea>${T.shown?`<div class="model"><b>Model answer</b>${s.model}</div>`:`<button class="link" data-act="reveal">Show model answer</button>`}`,
+lab:(s)=>`<p class="kick">${typeName.lab}</p><h2>${s.h}</h2><p class="q" style="font-weight:500">${s.q}</p>${s.kind===`stream`?streamHTML():pctHTML()}`,
+cards:(s)=>{const n=s.cards.length;T.ci=T.ci||0;const c=s.cards[T.ci];return`<p class="kick">${typeName.cards} · ${n} cards</p><h2>${s.h}</h2><p class="hint" style="margin:0 0 14px">Tap the card to flip it. Try to say the answer first.</p><div class="deck"><button class="fc ${T.flip?'back':''}" data-act="flip" aria-live="polite"><span><small>${T.flip?'Answer':'Term'} · ${T.ci+1}/${n}</small>${T.flip?c[1]:c[0]}</span></button><div class="dk"><button class="btn" data-act="cprev" ${T.ci===0?'disabled':''}>← Prev</button><button class="btn" data-act="cnext" ${T.ci===n-1?'disabled':''}>Next card →</button></div></div>`},
+end:(s,k,lk,li)=>{const sc=score(li),miss=L[li].steps.map((x,i)=>[x,i]).filter(([x,i])=>graded(x)&&!(S.ans[key(li,i)]?.ok));const pct=sc.g?Math.round(sc.c/sc.g*100):100;return`<p class="kick">Station complete</p><h2>${L[li].title}</h2>${sc.g?`<p class="score">${sc.c}/${sc.g}</p><p>${pct===100?'Every answer correct. On to the next station.':pct>=70?'Solid. Have another go at the ones you missed so they stick.':'Worth one more pass: retry the missed ones, then reread the summaries.'}</p>`:`<p>Review deck finished. Come back to it before you start Chapter 2.</p>`}${miss.length?`<h3 style="margin-top:22px">To revisit</h3><ul class="miss">${miss.map(([x])=>`<li>${x.q}</li>`).join('')}</ul><button class="btn" data-act="redo" style="margin-top:10px">Retry missed questions</button>`:''}<p class="ref">Book reference: ${L[li].ref}</p>`}
+};
+
+/* stream lab */
+const SENT=`Prefill reads your whole prompt in one compute-heavy pass, which sets the time to first token. Decode then writes one token at a time, limited by memory bandwidth, which sets how fast the rest of the answer streams to you.`.split(' ');
+function streamHTML(){T.tt=T.tt??600;T.tps=T.tps??40;return`<div class="lab"><label for="r-tt">Time to first token <output id="o-tt"></output><input type="range" id="r-tt" data-act="sl" min="100" max="3000" step="50" value="${T.tt}"></label><label for="r-tps">Perceived TPS <output id="o-tps"></output><input type="range" id="r-tps" data-act="sl" min="5" max="150" step="5" value="${T.tps}"></label><div class="calc" id="sl-calc"></div><div><button class="btn pri" data-act="play">▶ Play response</button></div><div class="screen" aria-live="off"><div class="bar"><span id="sl-ph">Ready</span><span id="sl-clk">0.00 s</span></div><p id="sl-out"><span class="cur"></span></p></div><p class="hint" style="margin:0">Each word stands in for one token (${SENT.length} tokens).</p></div>`}
+function streamCalc(){const itl=1000/T.tps,tot=T.tt+(SENT.length-1)*itl;document.getElementById('o-tt').textContent=T.tt+' ms';document.getElementById('o-tps').textContent=T.tps+' tok/s';document.getElementById('sl-calc').innerHTML=`<div>ITL<b>${itl.toFixed(1)} ms</b></div><div>Total for ${SENT.length} tokens<b>${(tot/1000).toFixed(2)} s</b></div><div>TTFT share of total<b>${Math.round(T.tt/tot*100)}%</b></div>`}
+function initStream(){streamCalc()}
+function play(){cancelAnimationFrame(raf);const out=document.getElementById('sl-out'),ph=document.getElementById('sl-ph'),clk=document.getElementById('sl-clk'),t0=performance.now(),tt=T.tt,itl=1000/T.tps,N=SENT.length;let shown=-1;
+  const f=now=>{const e=now-t0;if(!document.body.contains(out))return;const n=e<tt?0:Math.min(N,1+Math.floor((e-tt)/itl));clk.textContent=(e/1000).toFixed(2)+' s';if(n!==shown){shown=n;out.innerHTML=SENT.slice(0,n).join(' ')+(n<N?' <span class="cur"></span>':'');}ph.textContent=n===0?'Waiting for first token (prefill)…':n<N?'Streaming tokens (decode)':'Done';if(n<N)raf=requestAnimationFrame(f);else clk.textContent=((tt+(N-1)*itl)/1000).toFixed(2)+' s'};raf=requestAnimationFrame(f)}
+
+/* percentile lab */
+function pctHTML(){T.sg=T.sg??0.45;T.op=T.op??2;return`<div class="lab"><label for="r-sg">Spread of normal requests <output id="o-sg"></output><input type="range" id="r-sg" data-act="pl" min="0.15" max="1" step="0.05" value="${T.sg}"></label><label for="r-op">Share of slow outliers (e.g. stuck in a queue) <output id="o-op"></output><input type="range" id="r-op" data-act="pl" min="0" max="12" step="1" value="${T.op}"></label><svg class="hist" id="hist" role="img" aria-label="Histogram of simulated response times with P50, mean, P90 and P99 marked"></svg><div class="chips" id="pchips"></div><p class="hint" style="margin:0">Simulated data: 2,000 requests, median of the normal requests ≈ 900 ms. The chart is cut off at the 99.5th percentile.</p></div>`}
+let ro=null;
+function pctData(){const r=rng('lat'),n=2000,a=[];for(let i=0;i<n;i++){const u1=Math.max(r(),1e-9),u2=r(),z=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);let x=900*Math.exp(T.sg*z);if(r()<T.op/100)x*=3+5*r();a.push(x)}a.sort((x,y)=>x-y);const q=p=>a[Math.floor(p*(n-1))],mean=a.reduce((s,x)=>s+x,0)/n;return{a,q,mean}}
+function drawPct(){const svg=document.getElementById('hist');if(!svg)return;const W=svg.clientWidth||600,H=220,{a,q,mean}=pctData(),xm=q(.995)*1.02,B=44,bins=Array(B).fill(0);a.forEach(x=>{if(x<xm)bins[Math.floor(x/xm*B)]++});const mx=Math.max(...bins),pad=22,bw=W/B,X=v=>v/xm*W;
+  const M=[[`P50`,q(.5),`var(--ink)`],[`Mean`,mean,`var(--amber)`],[`P90`,q(.9),`var(--blue)`],[`P99`,q(.99),`var(--red)`]];
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=bins.map((b,i)=>`<rect x="${i*bw+1}" y="${H-pad-b/mx*(H-pad-8)}" width="${Math.max(bw-2,1)}" height="${b/mx*(H-pad-8)}" rx="2" style="fill:var(--mut);opacity:.35"/>`).join('')+M.map(m=>`<line x1="${X(m[1])}" x2="${X(m[1])}" y1="6" y2="${H-pad}" style="stroke:${m[2]};stroke-width:3"/>`).join('')+`<line x1="0" x2="${W}" y1="${H-pad}" y2="${H-pad}" style="stroke:var(--line);stroke-width:2"/>`+[0,.25,.5,.75].map(f=>`<text x="${f*W+2}" y="${H-5}" style="fill:var(--mut);font-size:12px">${(f*xm/1000).toFixed(1)} s</text>`).join('');
+  document.getElementById('pchips').innerHTML=M.map(m=>`<div class="chip"><i style="background:${m[2]}"></i>${m[0]} <b>${Math.round(m[1]).toLocaleString()} ms</b></div>`).join('')+`<div class="chip">P99 ÷ P50 <b>${(q(.99)/q(.5)).toFixed(1)}×</b></div>`;
+  document.getElementById('o-sg').textContent=T.sg<.35?'tight':T.sg<.65?'moderate':'wide';document.getElementById('o-op').textContent=T.op+'%'}
+function initPct(){drawPct();ro?.disconnect();ro=new ResizeObserver(drawPct);ro.observe(document.getElementById('hist'))}
+
+function view(){cancelAnimationFrame(raf);ro?.disconnect();if(S.pos.l==null)home();else lesson();save()}
+function move(d){const st=stepsOf(S.pos.l);const n=S.pos.s+d;if(n<0){S.pos.l=null}else if(n<st.length){S.pos.s=n}view();scrollTo(0,0)}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,i=+b.dataset.i;
+  const li=S.pos.l,s=li!=null?stepsOf(li)[S.pos.s]:null;
+  if(a===`go`){S.pos={l:i,s:S.fin[L[i].id]?0:(S.at[L[i].id]||0)};T={};view();scrollTo(0,0)}
+  else if(a===`map`){S.pos.l=null;view();scrollTo(0,0)}
+  else if(a===`next`)move(1);
+  else if(a===`prev`)move(-1);
+  else if(a===`nextl`){S.pos={l:li+1,s:0};view();scrollTo(0,0)}
+  else if(a===`pick`){T.sel=i;view()}
+  else if(a===`tog`){const sel=T.sel||[];T.sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i];view()}
+  else if(a===`bk`){T.s=T.s||{};T.s[i]=+b.dataset.b;view()}
+  else if(a===`up`||a===`down`){const j=a===`up`?i-1:i+1;[T.o[i],T.o[j]]=[T.o[j],T.o[i]];view();document.querySelectorAll(`[data-act="${a}"]`)[j]?.focus()}
+  else if(a===`check`){if(!ready(s))return;const k=key(li,S.pos.s);const v=JSON.parse(JSON.stringify(T));S.ans[k]={ok:grade(s),v};view()}
+  else if(a===`retry`){const k=key(li,S.pos.s);delete S.ans[k];T={};view()}
+  else if(a===`reveal`){T.shown=1;view()}
+  else if(a===`play`)play();
+  else if(a===`flip`){T.flip=!T.flip;view()}
+  else if(a===`cnext`||a===`cprev`){T.ci+=a===`cnext`?1:-1;T.flip=0;view()}
+  else if(a===`redo`){let first=null;L[li].steps.forEach((x,j)=>{const k=key(li,j);if(graded(x)&&!(S.ans[k]?.ok)){delete S.ans[k];if(first==null)first=j}});T={};S.pos.s=first??0;view();scrollTo(0,0)}
+});
+app.addEventListener('change',e=>{const t=e.target;if(t.dataset.act===`match`){T.m=T.m||{};T.m[+t.dataset.i]=t.value;view();document.getElementById(t.id)?.focus()}});
+app.addEventListener('input',e=>{const t=e.target,a=t.dataset.act;
+  if(a===`num`){T.n=t.value;const c=document.querySelector('[data-act="check"]');if(c)c.disabled=!ready(stepsOf(S.pos.l)[S.pos.s])}
+  else if(a===`txt`){T.txt=t.value}
+  else if(a===`sl`){T.tt=+document.getElementById('r-tt').value;T.tps=+document.getElementById('r-tps').value;streamCalc()}
+  else if(a===`pl`){T.sg=+document.getElementById('r-sg').value;T.op=+document.getElementById('r-op').value;drawPct()}
+});
+app.addEventListener('keydown',e=>{if(e.key===`Enter`&&e.target.dataset.act===`num`){document.querySelector('[data-act="check"]:not(:disabled)')?.click()}});
+addEventListener('keydown',e=>{if(S.pos.l==null||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key===`ArrowRight`)document.querySelector('[data-act="next"],[data-act="nextl"]')?.click();if(e.key===`ArrowLeft`)move(-1)});
+
+function start(d){let x=d&&d.ans?d:null;if(!x){try{x=JSON.parse(localStorage.getItem(LS))}catch(e){}}if(x&&x.ans)S=Object.assign(S,x);S.fin=S.fin||{};S.at=S.at||{};S.pos=S.pos||{l:null,s:0};view()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
