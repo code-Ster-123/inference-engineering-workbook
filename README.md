@@ -8,6 +8,7 @@ Interactive, step-by-step study exercises for *Inference Engineering* by Philip 
 |---|---|
 | [0–1: Inference & Prerequisites](ch00-01/) | 10 stations, 50 scored questions, TTFT/TPS and latency-percentile labs, a voice-agent capstone, 21 flashcards |
 | [2: Models](ch02/) | 11 stations, 60 scored questions, token-sampling, roofline and attention-intensity labs, a two-service capstone, 25 flashcards |
+| [3: Hardware](ch03/) | 12 stations, 49 scored questions, VRAM fit-planner and interconnect-race labs, a five-workload hardware capstone, 25 flashcards |
 
 Each chapter is a single self-contained HTML file, with no build step. Progress is saved in your browser's localStorage.
 

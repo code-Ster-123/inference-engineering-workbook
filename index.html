@@ -144,13 +144,13 @@ const C=[
  {n:`0`,t:`Inference`,s:`The runtime, infrastructure and tooling layers; batching, caching, quantization, speculation, parallelism, disaggregation`,c:`var(--blue)`,href:`ch00-01/`,key:`ie-wb-ch01-v1`,ids:[`l1`],q:7},
  {n:`1`,t:`Prerequisites`,s:`Scale and specialization · About your app · Model selection, evals, fine-tuning, distillation · TTFT, TPS and latency percentiles`,c:`var(--red)`,href:`ch00-01/`,key:`ie-wb-ch01-v1`,ids:[`l2`,`l3`,`l4`,`l5`,`l6`,`l7`,`l8`,`l9`,`l10`],q:43},
  {n:`2`,t:`Models`,s:`Neural networks · LLM inference mechanics, attention, MoE · Image and video generation · Calculating bottlenecks · Optimizing attention`,c:`var(--green)`,href:`ch02/`,key:`ie-wb-ch02-v1`,ids:[`m1`,`m2`,`m3`,`m4`,`m5`,`m6`,`m7`,`m8`,`m9`,`m10`,`m11`],q:60},
- {n:`3`,t:`Hardware`,s:`GPU architecture · GPU generations · Instances · Other datacenter accelerators · Local inference`,c:`var(--amber)`},
+ {n:`3`,t:`Hardware`,s:`GPU compute and memory · Architecture generations, Hopper to Rubin · Instances, NVLink and InfiniBand · Multi-instance GPUs · Other accelerators · Local inference`,c:`var(--amber)`,href:`ch03/`,key:`ie-wb-ch03-v1`,ids:[`h1`,`h2`,`h3`,`h4`,`h5`,`h6`,`h7`,`h8`,`h9`,`h10`,`h11`,`h12`],q:49},
  {n:`4`,t:`Software`,s:`CUDA · Deep learning frameworks · Inference engines (vLLM, SGLang, TensorRT-LLM) · NVIDIA Dynamo · Benchmarking and load testing`,c:`var(--blue)`},
  {n:`5`,t:`Techniques`,s:`Quantization · Speculative decoding · Caching · Model parallelism · Disaggregation`,c:`var(--red)`},
  {n:`6`,t:`Modalities`,s:`Vision language models · Embeddings · ASR · TTS · Image and video generation`,c:`var(--green)`},
  {n:`7`,t:`Production`,s:`Containerization · Autoscaling · Multi-cloud capacity · Testing and deployment · Client code`,c:`var(--amber)`}
 ];
-const LABS=[[`TTFT vs. TPS`,`Set the time to first token and the stream speed, then watch a response arrive.`,`Ch 1`,`ch00-01/`,`var(--red)`],[`Latency tails`,`Add slow outliers to 2,000 requests and see P99 pull away from the median.`,`Ch 1`,`ch00-01/`,`var(--red)`],[`Token sampling`,`Change temperature, top-k and top-p, then sample the next token yourself.`,`Ch 2`,`ch02/`,`var(--green)`],[`Roofline`,`Move a workload along the H100 roofline, from memory-bound decode to compute-bound prefill.`,`Ch 2`,`ch02/`,`var(--green)`],[`Attention intensity`,`Set the sequence length and head size, and see why decode attention stays memory-bound.`,`Ch 2`,`ch02/`,`var(--green)`]];
+const LABS=[[`TTFT vs. TPS`,`Set the time to first token and the stream speed, then watch a response arrive.`,`Ch 1`,`ch00-01/`,`var(--red)`],[`Latency tails`,`Add slow outliers to 2,000 requests and see P99 pull away from the median.`,`Ch 1`,`ch00-01/`,`var(--red)`],[`Token sampling`,`Change temperature, top-k and top-p, then sample the next token yourself.`,`Ch 2`,`ch02/`,`var(--green)`],[`Roofline`,`Move a workload along the H100 roofline, from memory-bound decode to compute-bound prefill.`,`Ch 2`,`ch02/`,`var(--green)`],[`Attention intensity`,`Set the sequence length and head size, and see why decode attention stays memory-bound.`,`Ch 2`,`ch02/`,`var(--green)`],[`Will it fit?`,`Choose a model, a precision and some GPUs. Check VRAM headroom and a rough decode ceiling.`,`Ch 3`,`ch03/`,`var(--amber)`],[`Interconnect race`,`Move a KV cache over NVLink, Grace C2C, InfiniBand and Ethernet, and see the bandwidth cliff.`,`Ch 3`,`ch03/`,`var(--amber)`]];
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))||null}catch(e){return null}};
 const prog=c=>{if(!c.key)return null;const S=read(c.key)||{ans:{},fin:{}};let a=0,ok=0;for(const[k,v]of Object.entries(S.ans||{}))if(c.ids.includes(k.split(':')[0])){a++;if(v.ok)ok++}const f=c.ids.filter(i=>(S.fin||{})[i]).length;return{a,ok,f,n:c.ids.length}};
 
@@ -166,9 +166,8 @@ let tq=0,tok=0,tf=0,tn=0;const seen=new Set();
 C.forEach(c=>{if(!c.key)return;tq+=c.q;const p=prog(c);tok+=p.ok;tf+=p.f;tn+=p.n});
 const live=C.filter(c=>c.href).length;
 document.getElementById('stats').innerHTML=`<div><b>${live} of 8</b>chapters ready</div><div><b>${tn}</b>stations</div><div><b>${tq}</b>scored questions</div><div><b>${LABS.length}</b>labs</div>`+(tf?`<div><b>${tok}</b>you've answered correctly</div>`:'');
-const c2=read('ie-wb-ch02-v1'),c1=read('ie-wb-ch01-v1');
-if(c2&&c2.ans&&Object.keys(c2.ans).length){const g=document.getElementById('go');g.href='ch02/';g.textContent='Continue Chapter 2 →'}
-else if(c1&&c1.ans&&Object.keys(c1.ans).length){document.getElementById('go').textContent='Continue Chapters 0–1 →'}
+const started=C.filter(c=>c.href&&(read(c.key)?.ans&&Object.keys(read(c.key).ans).length)).pop();
+if(started){const g=document.getElementById('go');g.href=started.href;g.textContent=`Continue Chapter ${started.href==='ch00-01/'?'s 0–1':' '+started.n} →`}
 
 /* route map */
 const svg=document.getElementById('route');
