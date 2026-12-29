@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inference Engineering · Ch 4 workbook</title>
+<meta name="claude:search" content="An interactive study workbook for Chapter 4 (Software) of the book Inference Engineering: CUDA kernels, kernel selection and fusion, PyTorch and torch.compile, safetensors and ONNX, ONNX Runtime and TensorRT, vLLM, SGLang, TensorRT-LLM, NVIDIA Dynamo, benchmarking, load testing and profiling. Learners move station by station along a metro-map route through short reads, quizzes, matching, sorting and calculation exercises, a kernel fusion lab, an engine picker lab and flashcards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0b0b0c,#eef1f5);--mut:light-dark(#5b6170,#9aa3b2);--line:light-dark(#e3e6eb,#29303b);--card:light-dark(#fff,#151a22);--soft:light-dark(#f3f5f8,#1a2029);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--okbg:light-dark(#e7f6ee,#0f2a1d);--badbg:light-dark(#fdecea,#2e1513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap" style="padding-top:40px"><h1 style="font-size:40px;font-weight:800">Inference Engineering · Chapter 4</h1><p>Loading the workbook…</p></div></div>
+
+<style>
+.top{background:light-dark(#0b0b0c,#1a2029);color:#fff;padding:36px 0 30px}
+.top h1{font-size:clamp(32px,6vw,50px);font-weight:800;letter-spacing:-.01em}
+.top p{margin:10px 0 0;max-width:60ch;opacity:.8}
+.top .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+.big{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--amber);color:#111;font-weight:700}
+.stat{font-size:15px;opacity:.85}
+.stat b{font-size:22px;margin-right:4px}
+.map{padding:26px 0 60px}
+.st,.ln{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.st{min-height:76px;border:0;background:none;width:100%;text-align:left;padding:0;border-radius:12px}
+.st:hover .tx b{text-decoration:underline}
+.rail{position:relative;align-self:stretch;display:grid;place-items:center}
+.rail::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:10px;margin-left:-5px;background:var(--c)}
+.first .rail::before{top:50%}.last .rail::before{bottom:50%}
+.dot{position:relative;width:26px;height:26px;border-radius:50%;background:var(--bg);border:6px solid var(--c);display:grid;place-items:center}
+.dot.done{background:var(--c)}
+.dot.done::after{content:"";width:7px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.ix{position:relative;width:40px;height:40px;border-radius:12px;background:var(--bg);border:5px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:16px}
+.ln{min-height:64px}
+.ln h2{font-size:22px;font-weight:800}
+.ln small{display:block;color:var(--mut);font-size:14px}
+.tx b{display:block;font-size:18px;font-weight:700;line-height:1.25}
+.tx small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.sc{font-weight:700;font-size:15px;padding:4px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.sc.full{background:var(--okbg);color:var(--green)}
+.note{color:var(--mut);font-size:14px;margin-top:18px}
+</style>
+
+<style>
+.lh{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.lh .wrap{display:flex;gap:12px;align-items:center;padding-top:10px;padding-bottom:10px}
+.back{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:none;font-weight:600;flex:none}
+.lh small{display:block;color:var(--mut);font-size:13px}
+.lh b{display:block;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog{display:flex;gap:3px;padding-bottom:10px}
+.prog i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.prog i.seen{background:var(--mut);opacity:.45}.prog i.ok{background:var(--green)}.prog i.bad{background:var(--red)}
+.prog i.cur{outline:2px solid var(--ink);outline-offset:1px}
+.card{padding-top:26px;padding-bottom:130px}
+.kick{font-size:14px;font-weight:700;color:var(--c);margin:0 0 8px}
+.card h2{font-size:clamp(26px,4.6vw,36px);font-weight:800;margin-bottom:14px}
+.q{font-size:19px;font-weight:600;line-height:1.4;margin:0 0 16px}
+.prose p,.prose li{max-width:66ch}
+.prose ul{padding-left:20px}.prose li{margin:6px 0}
+.prose table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+.prose td,.prose th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.prose th{font-weight:700}
+.ref{color:var(--mut);font-size:14px;margin-top:18px}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--card);line-height:1.4}
+.opt.sel{border-color:var(--ink)}
+.opt.ok{border-color:var(--green);background:var(--okbg)}
+.opt.bad{border-color:var(--red);background:var(--badbg)}
+.opt.miss{border-color:var(--green);border-style:dashed}
+.opt:disabled{cursor:default;color:inherit}
+.hint{color:var(--mut);font-size:14px;margin:-8px 0 14px}
+.mrow,.srow,.orow{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mrow{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+@media(max-width:560px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.mrow span,.srow span{font-weight:600}
+select,input[type=text],textarea{width:100%;min-height:46px;padding:10px 12px;font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:120px;resize:vertical}
+.mk{font-size:14px;font-weight:600}
+.mk.ok{color:var(--green)}.mk.bad{color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.seg button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button.ok{background:var(--green);border-color:var(--green);color:#fff}
+.seg button.bad{background:var(--red);border-color:var(--red);color:#fff}
+.orow{grid-template-columns:32px minmax(0,1fr) auto;align-items:center}
+.orow em{font-style:normal;font-weight:800;font-size:20px;color:var(--c)}
+.ud{display:flex;gap:6px}
+.ud button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:18px}
+.ud button:disabled{opacity:.3}
+.num{display:flex;gap:10px;align-items:center;max-width:360px}
+.num span{font-weight:600;white-space:nowrap}
+.fb{margin-top:20px;padding:16px;border-radius:12px;border-left:6px solid}
+.fb.ok{background:var(--okbg);border-color:var(--green)}
+.fb.bad{background:var(--badbg);border-color:var(--red)}
+.fb p{margin:6px 0 0}
+.fb ol{margin:8px 0 0;padding-left:22px}
+.link{background:none;border:0;padding:0;margin-top:10px;font-weight:700;text-decoration:underline;min-height:44px}
+.model{margin-top:16px;padding:16px;border-radius:12px;background:var(--soft)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.nav .wrap{display:flex;align-items:center;gap:12px}
+.nav span{flex:1;text-align:center;color:var(--mut);font-size:14px}
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:none;font-weight:700}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri:disabled{opacity:.35;cursor:default}
+</style>
+
+<style>
+.lab{display:grid;gap:14px}
+.lab label{display:grid;gap:4px;font-weight:600}
+.lab output{font-weight:800;color:var(--c)}
+input[type=range]{width:100%;height:44px;accent-color:var(--c)}
+.calc{display:flex;flex-wrap:wrap;gap:8px}
+.calc div{padding:10px 14px;border-radius:10px;background:var(--soft);font-size:14px}
+.calc b{display:block;font-size:22px}
+.pbar{display:grid;grid-template-columns:8em minmax(0,1fr) 4.6em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.pbar span{font-weight:600}.pbar em{font-style:normal;font-weight:700;text-align:right}
+.trk{position:relative;height:20px;border-radius:6px;background:var(--soft);overflow:hidden}
+.trk i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .25s}
+.trk .raw{background:var(--c);opacity:.3}.trk .fin{background:var(--c)}
+.rec{padding:16px;border-radius:14px;background:var(--soft);border-left:6px solid var(--c);display:grid;gap:8px}
+.rec h3{font-size:22px;font-weight:800}
+.rec p{margin:0;max-width:64ch}
+.rec .tags{display:flex;flex-wrap:wrap;gap:6px}
+.rec .tags span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.hub{display:inline-block;color:#fff;opacity:.8;margin-bottom:14px;font-weight:600}
+.deck{display:grid;gap:12px}
+.fc{min-height:220px;border-radius:16px;border:3px solid var(--c);background:var(--card);padding:24px;display:grid;place-items:center;text-align:center;font-size:20px;line-height:1.45}
+.fc.back{background:var(--soft);font-size:17px}
+.fc small{display:block;color:var(--mut);font-size:13px;margin-bottom:8px}
+.dk{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.score{font-size:clamp(48px,10vw,72px);font-weight:800;line-height:1;color:var(--c)}
+.miss li{margin:6px 0}
+</style>
+
+<script>
+const CH={ls:`ie-wb-ch04-v1`,title:`Inference Engineering · Ch 4 workbook`,h:`Climb the software stack`,p:`An interactive workbook for <i>Inference Engineering</i> by Philip Kiely, covering Chapter 4 (Software): CUDA and kernels, deep learning frameworks and file formats, inference engines (vLLM, SGLang, TensorRT-LLM), NVIDIA Dynamo, and benchmarking and profiling. Eleven stations with two hands-on labs.`,next:`Come back to it before you start Chapter 5 (Techniques).`};
+const LINES={0:{n:`Part A`,b:`A`,t:`CUDA and kernels`,c:`var(--blue)`},1:{n:`Part B`,b:`B`,t:`Frameworks and formats`,c:`var(--green)`},2:{n:`Part C`,b:`C`,t:`Engines, Dynamo and benchmarking`,c:`var(--red)`},3:{n:`Capstone`,b:`★`,t:`Put it all together`,c:`var(--amber)`}};
+const L=[
+{id:`s1`,ln:0,title:`The software stack`,ref:`Ch 4 intro · pp. 95–96`,steps:[
+{t:`learn`,h:`Fast software on slow hardware`,ref:`Ch 4 intro, pp. 95–96`,b:`<p>Hardware changes slowly: top chipmakers ship a new GPU generation every one to two years. <b>Software moves fast</b>. Running a brand-new open model on day zero often means pulling nightly or prerelease builds of your dependencies.</p><p>That lower barrier to entry creates a broad ecosystem. Four organizations stand out for inference engineers:</p><table><tr><th>Organization</th><th>Key contributions</th></tr><tr><td><b>NVIDIA</b></td><td>Full stack from CUDA up to Dynamo (some parts proprietary)</td></tr><tr><td><b>Hugging Face</b></td><td>Open-model registry, <code>transformers</code> and <code>diffusers</code></td></tr><tr><td><b>The Linux Foundation</b></td><td>Hardware-agnostic projects including PyTorch and vLLM</td></tr><tr><td><b>LMSYS Org</b></td><td>Inference and evaluation tools, notably SGLang</td></tr></table><p>The chapter climbs four levels of abstraction:</p><ul><li><b>CUDA</b>: direct control over GPU compute and memory (§4.1).</li><li><b>Deep learning frameworks</b>: Python abstractions over CUDA for training, exporting and running networks (§4.2).</li><li><b>Inference engines</b>: configurable, PyTorch-backed serving for common architectures (§4.3).</li><li><b>NVIDIA Dynamo</b>: distributed orchestration on top of inference engines (§4.4).</li></ul><p>Most day-to-day work sits at the top two layers, but you need a working mental model of the layers directly below and above yours.</p>`},
+{t:`order`,q:`Put the four software layers in order from lowest level (closest to the GPU) to highest level of abstraction.`,items:[`CUDA`,`Deep learning frameworks`,`Inference engines`,`NVIDIA Dynamo`]},
+{t:`match`,q:`Match each organization to what it is best known for in the inference stack.`,pairs:[[`NVIDIA`,`CUDA through Dynamo`],[`Hugging Face`,`Open-model registry, transformers and diffusers`],[`The Linux Foundation`,`PyTorch and vLLM`],[`LMSYS Org`,`SGLang`]],why:`Hardware centers on NVIDIA and a handful of rivals, while open software spans many organizations.`},
+{t:`mcq`,q:`Why do engineers often install nightly builds to run a newly released open model on day zero?`,o:[`Software iterates much faster than hardware, so support for new models lands in prereleases first`,`New models require a brand-new GPU driver every time`,`Release versions don't support GPUs`,`Nightly builds are always more stable than releases`],a:0,why:`Software ecosystems adapt rapidly to new architectures, well before stable releases catch up.`}
+]},
+{id:`s2`,ln:0,title:`CUDA and its building blocks`,ref:`§4.1–4.1.1 · pp. 96–98`,steps:[
+{t:`learn`,h:`What CUDA actually is`,ref:`§4.1, pp. 96–97`,b:`<p><b>CUDA</b> is NVIDIA's proprietary computing platform and programming model for running parallel work on GPUs. It has four main pieces:</p><ul><li><b>CUDA kernel</b>: a function that runs parallel code on the GPU.</li><li><b>CUDA graph</b>: a directed acyclic graph (DAG) of kernels and GPU ops to optimize repeated workflows.</li><li><b>CUDA driver</b>: low-level interface between an application and the GPU hardware for memory and execution.</li><li><b>CUDA runtime</b>: developer-facing API for launching kernels and managing memory.</li></ul><p>CUDA is <b>not a programming language</b>. Programs are usually written in C++ and compiled into separate CPU and GPU code by a compiler such as <code>nvcc</code>.</p><p>Writing kernels shifts your focus from <b>algorithms to implementations</b>. Standard attention takes a few dozen lines to express mathematically, whereas FlashAttention—the exact same math made memory-efficient for a specific GPU—takes tens of thousands of lines.</p>`},
+{t:`match`,q:`Match each CUDA component to its role.`,pairs:[[`CUDA kernel`,`A function running parallel code on the GPU`],[`CUDA graph`,`A DAG of GPU ops for optimizing repeated workflows`],[`CUDA driver`,`Low-level interface to the hardware for memory and execution`],[`CUDA runtime`,`Developer-facing API to launch kernels and manage memory`]],why:`Together these four pieces bridge your code and the GPU hardware.`},
+{t:`mcq`,q:`What makes FlashAttention so much longer in code than textbook attention?`,o:[`It implements the same math in a memory-efficient way tuned for specific GPU hardware`,`It uses a completely different mathematical formula`,`It has to run sequentially on the CPU`,`It bundles a full web server inside the kernel`],a:0,why:`Kernels shift attention from what to compute (the algorithm) to how data moves and executes on the chip (the implementation).`},
+{t:`learn`,h:`Standing on prior art: BLAS, cuBLAS, CUTLASS and FlashInfer`,ref:`§4.1.1, p. 98`,b:`<p>Writing CUDA kernels rarely means starting from zero. Inference builds on libraries that go back decades:</p><ul><li><b>BLAS</b> (1970s): a standard spec for linear algebra operations, from dot products to matrix multiplication.</li><li><b>cuBLAS</b>: NVIDIA's pre-built CUDA implementation of BLAS. Its most used inference op is <b>GEMM</b> (General Matrix-Matrix Multiplication), which powers every linear layer.</li><li><b>cuDNN</b>: neural network primitives on CUDA.</li><li><b>CUTLASS</b> and <b>CuTe</b>: template libraries with building blocks and tiled tensor abstractions for writing fast custom kernels. FlashAttention 3 uses CUTLASS.</li><li><b>FlashInfer</b>: a library of optimized LLM inference kernels, including attention kernels and fused sampling functions.</li></ul>`},
+{t:`sort`,q:`Sort each item by whether it is a pre-built kernel library or a template library for writing custom kernels.`,bk:[`Pre-built library`,`Template library`],items:[[`cuBLAS`,0],[`cuDNN`,0],[`FlashInfer`,0],[`CUTLASS`,1],[`CuTe`,1]],why:`cuBLAS, cuDNN and FlashInfer ship ready-to-call kernels. CUTLASS and CuTe give you building blocks to write custom ones.`},
+{t:`mcq`,q:`Which BLAS operation runs behind every linear layer in a model?`,o:[`GEMM (General Matrix-Matrix Multiplication)`,`Softmax`,`CUDA graph capture`,`Token sampling`],a:0,why:`Linear layers are matrix multiplications, which is why GEMM kernels get so much optimization effort.`}
+]},
+{id:`s3`,ln:0,title:`Kernel selection and fusion`,ref:`§4.1.2–4.1.3 · pp. 98–101`,steps:[
+{t:`learn`,h:`Hardware-specific kernels and manual overrides`,ref:`§4.1.2, pp. 98–99`,b:`<p>Most engineers never write a CUDA kernel, but <b>kernel selection</b>—picking the best kernel from available options—matters a lot.</p><p>Kernels are tightly coupled to exact hardware details such as memory bandwidth and Tensor Core count or layout:</p><ul><li>A kernel tuned for <b>H100</b> won't fully use a <b>B200</b>'s new features and extra memory.</li><li>A kernel written for <b>B200</b> can even be backwards-incompatible with Hopper.</li></ul><p>Selection is usually <b>automatic</b> (built into PyTorch and TensorRT-LLM compilation). Sometimes you override it manually by plugging in a specialized kernel—for example, <b>DeepGEMM</b>, released by DeepSeek for faster FP8 GEMMs on Hopper (and later extended to Blackwell). Just watch compatibility when upgrading GPUs.</p>`},
+{t:`mcq`,q:`What happens if you run a kernel hand-tuned for H100 on a new B200 GPU?`,o:[`It likely won't take full advantage of the B200's architecture and extra memory`,`It automatically doubles its speed by 4×`,`It fails to compile on all NVIDIA GPUs`,`It turns into a CPU function`],a:0,why:`Handwritten kernels hard-code assumptions about a specific chip generation, so porting them takes real engineering work.`},
+{t:`learn`,h:`Why kernel fusion matters`,ref:`§4.1.3, pp. 100–101`,b:`<p>Running two kernels back-to-back on the same tensor wastes memory trips. Consider <code>multiply_by_2</code> followed by <code>multiply_by_3</code> on a vector:</p><ul><li><b>Unfused (6 steps)</b>: read input → multiply by 2 → <b>write intermediate</b> → <b>read intermediate</b> → multiply by 3 → write output.</li><li><b>Fused (3 steps)</b>: read input → multiply by 6 → write output.</li></ul><p>Those two middle memory steps are pure waste. During <b>bandwidth-bound decode</b>, avoiding extra reads and writes directly improves speed.</p><p>Common inference fusions combine <b>matrix multiplication, bias add and activation</b>. Compilers handle simple fusions automatically, while complex algorithms like FlashAttention rely on handwritten fused kernels plugged in at runtime.</p>`},
+{t:`lab`,kind:`fusion`,h:`Lab: kernel fusion memory trips`,q:`Chain several kernels together and compare how many DRAM bytes move with separate kernels versus a fused kernel. Watch how quickly intermediate round trips add up on bandwidth-bound decode.`},
+{t:`num`,q:`A single unfused chain of 2 back-to-back kernels reads and writes a 10 MB tensor once per kernel (4 transfers). How many MB move if you fuse them into 1 kernel (1 read + 1 write)?`,a:20,tol:0,unit:`MB`,why:`Fusing removes the intermediate write (10 MB) and read (10 MB), leaving only the initial read and final write: 2 × 10 = 20 MB.`},
+{t:`num`,q:`If 4 kernels run back-to-back unfused on a 16 MB tensor (each reads 16 MB and writes 16 MB), how many total MB of memory traffic happen?`,a:128,tol:0,unit:`MB`,why:`4 kernels × 2 transfers × 16 MB = 128 MB. Fusing all 4 drops that to 32 MB—a 4× cut in memory traffic.`},
+{t:`sort`,q:`Is each optimization typically automatic (compiler) or manual (handwritten plugin)?`,bk:[`Automatic`,`Manual`],items:[[`Simple back-to-back elementwise ops`,0],[`PyTorch torch.compile fusion`,0],[`FlashAttention fused kernel`,1],[`Plugging in DeepGEMM for FP8`,1]],why:`Compilers catch straightforward fusion and selection opportunities. Cutting-edge kernels like FlashAttention and DeepGEMM still need expert hand-tuning.`}
+]},
+{id:`s4`,ln:1,title:`PyTorch and compilation`,ref:`§4.2–4.2.1 · pp. 101–103`,steps:[
+{t:`learn`,h:`The bridge from CUDA to inference engines`,ref:`§4.2–4.2.1, pp. 101–103`,b:`<p>Deep learning frameworks sit between raw CUDA and off-the-shelf engines. <b>PyTorch</b>—created at Meta, now in The Linux Foundation—leads the field for both training and inference. Two others worth recognizing:</p><ul><li><b>TensorFlow</b> (Google): big in the 2010s, now largely out of favor for generative AI.</li><li><b>JAX</b> (unofficially associated with Google): cleaner interface with fewer legacy parts, but sharper edges.</li></ul><p>PyTorch lets you write fast tensor code in Python for CPUs and GPUs while still dipping down to CUDA plugins when needed. Its <code>autograd</code> module computes gradients automatically for training.</p><p>To move from training to inference you use <b><code>torch.compile</code></b>. It targets a specific GPU to do automatic kernel selection and fusion. Its main limit: it <b>cannot fuse plugin kernels</b> like DeepGEMM, FlashAttention or custom kernels, so it shines most on rarer architectures and long chains of lightweight ops—sometimes requiring you to strip out tricky Python features first.</p>`},
+{t:`sort`,q:`Which framework fits each description?`,bk:[`PyTorch`,`TensorFlow`,`JAX`],items:[[`Industry standard, hosted by The Linux Foundation`,0],[`Prominent in the 2010s, fallen out of favor`,1],[`Simpler interface, known for sharp edges`,2],[`Uses autograd and torch.compile`,0]],why:`PyTorch is the foundation under modern inference engines and custom Python serving.`},
+{t:`mcq`,q:`What is a key limitation of torch.compile for frontier LLM inference?`,o:[`It can't fuse plugin kernels like FlashAttention or DeepGEMM`,`It only runs on CPUs`,`It can't handle linear layers`,`It requires writing C++ instead of Python`],a:0,why:`Because LLMs rely heavily on custom plugin kernels, torch.compile helps more on unusual architectures or chains of small ops.`},
+{t:`mcq`,q:`When optimizing a rare model with torch.compile, what might you have to change in the Python code?`,o:[`Rewrite parts to avoid Python-specific features so compilation succeeds`,`Convert the weights from FP16 to INT4 first`,`Replace the GPU with a CPU`,`Switch from safetensors to pickle`],a:0,why:`More abstract, compiler-friendly code helps torch.compile trace and fuse operations cleanly.`},
+{t:`match`,q:`Match each PyTorch feature to its job.`,pairs:[[`autograd`,`Computes gradients automatically during training`],[`torch.compile`,`Targets a GPU for automatic kernel selection and fusion`],[`CUDA plugin support`,`Lets you drop in handwritten kernels when needed`]],why:`PyTorch balances easy Python development, automatic optimization and low-level escape hatches.`}
+]},
+{id:`s5`,ln:1,title:`Formats, ONNX and TensorRT`,ref:`§4.2.2–4.2.4 · pp. 103–105`,steps:[
+{t:`learn`,h:`Safetensors vs. ONNX`,ref:`§4.2.2, pp. 103–104`,b:`<p>Models with hundreds of gigabytes of weights are usually split across dozens of files in <b>safetensors</b> format (created by Hugging Face). It replaces older generic formats like <code>.bin</code>:</p><ul><li><b>Safety</b>: stores only tensor data, never arbitrary executable Python code.</li><li><b>Speed</b>: uses <b>memory mapping</b> so weights load quickly without allocating full extra RAM first.</li><li><b>Separation</b>: stores weights only, separate from model architecture code.</li></ul><p><b>ONNX</b> (Open Neural Network Exchange) takes the other path: it bundles <b>weights and an execution graph</b> together, making the model portable across hardware targets.</p>`},
+{t:`learn`,h:`ONNX Runtime, TensorRT, Transformers and Diffusers`,ref:`§4.2.3–4.2.4, pp. 104–105`,b:`<table><tr><th>Feature</th><th>ONNX Runtime</th><th>TensorRT</th></tr><tr><td>Governance</td><td>Open source (Linux Foundation)</td><td>Mix of proprietary &amp; open (NVIDIA)</td></tr><tr><td>PyTorch tie-in</td><td>First-class exporter</td><td>Torch-TensorRT integration</td></tr><tr><td>Hardware</td><td>Many GPU types</td><td>NVIDIA GPUs only</td></tr></table><p>Exporting complex PyTorch ops (like DeepSeek V3's <b>Multi-Latent Attention</b>) to ONNX/TensorRT can be tricky. Today, for supported LLMs, teams often skip the intermediate representation and go straight from PyTorch + safetensors into an inference engine. TensorRT remains especially strong out of the box for <b>image and video models</b>.</p><p>Meanwhile, Hugging Face's <b><code>transformers</code></b> and <b><code>diffusers</code></b> are <b>reference implementations</b>, not production engines. They're great for learning a model's input/output spec, downloading weights and reading <code>config.json</code>—just move to compiled PyTorch or an inference engine for production.</p>`},
+{t:`match`,q:`Match each tool or format to what it stores or does.`,pairs:[[`safetensors`,`Weights only, safe from code execution, memory-mapped`],[`ONNX`,`Portable weights plus execution graph`],[`ONNX Runtime`,`Runs ONNX models across many GPU types`],[`TensorRT`,`Compiles models into fast NVIDIA-only engines`],[`transformers / diffusers`,`Reference code, config.json and download utilities`]],why:`Each solves a different slice of the path from a training checkpoint to a production server.`},
+{t:`sort`,q:`Sort each feature into safetensors or ONNX.`,bk:[`safetensors`,`ONNX`],items:[[`Separates weights from architecture`,0],[`Stores tensor data without executable code`,0],[`Bundles weights with an execution graph`,1],[`Uses memory mapping for huge weight shards`,0]],why:`Choose safetensors for clean, fast weight loading; choose ONNX when you need a portable execution graph.`},
+{t:`mcq`,q:`Why can exporting a frontier model like DeepSeek V3 to ONNX or TensorRT be hard?`,o:[`Intermediate formats don't support every PyTorch structure or custom op like Multi-Latent Attention`,`ONNX only supports image models`,`TensorRT only runs on AMD GPUs`,`PyTorch can't save tensor weights`],a:0,why:`That's why the industry increasingly pairs safetensors directly with handwritten PyTorch or an inference engine.`},
+{t:`mcq`,q:`What is the right production use for Hugging Face's transformers library?`,o:[`Reference code, input/output specs, config.json and weight-downloading helpers`,`Directly serving 1,000+ concurrent users at peak efficiency`,`Replacing CUDA drivers`,`Compiling NVFP4 kernels`],a:0,why:`transformers and diffusers are toolboxes for tinkering and reference, not high-throughput production servers.`},
+{t:`multi`,q:`Why is safetensors safer and faster than older generic formats like .bin? Select all that apply.`,o:[`Contains only tensor data, no executable Python code`,`Supports memory mapping for loading large shards`,`Bundles the entire training loop automatically`,`Avoids allocating full memory up front on load`],a:[0,1,3],why:`No arbitrary code execution and memory-mapped loading are the two headline advantages of safetensors.`}
+]},
+{id:`s6`,ln:2,title:`Inference engines`,ref:`§4.3–4.3.3 · pp. 105–111`,steps:[
+{t:`learn`,h:`vLLM, SGLang and TensorRT-LLM compared`,ref:`§4.3, pp. 105–106`,b:`<p>Inference engines wrap pre-optimized components so you spend time tuning techniques instead of rewriting plumbing. All three are <b>Apache 2.0</b> open source and include continuous batching, quantization, speculative decoding, prefix caching, parallelism and disaggregation out of the box.</p><table><tr><th></th><th>vLLM</th><th>SGLang</th><th>TensorRT-LLM</th></tr><tr><td>Performance</td><td>Good</td><td>Good</td><td><b>Best</b></td></tr><tr><td>Ease of use</td><td>Easy</td><td>Easy</td><td>Hard</td></tr><tr><td>Model support</td><td>Most</td><td>Most</td><td>Some</td></tr><tr><td>Hardware</td><td>GPU, TPU</td><td>NVIDIA, AMD</td><td>NVIDIA only</td></tr><tr><td>Image/video</td><td>vLLM Omni</td><td>SGLang Diffusion</td><td>Not supported</td></tr></table><p>A core principle: <b>more constraints allow better performance</b>. General tools adopt fast and cover more models; narrow tools squeeze out the highest ceiling.</p>`},
+{t:`learn`,h:`When to pick each engine`,ref:`§4.3.1–4.3.3, pp. 106–111`,b:`<ul><li><b>vLLM</b> (UC Berkeley → Linux Foundation, 2023): largest market share and broadest hardware/model support (NVIDIA, AMD, Intel GPUs, TPUs). CLI: <code>vllm serve</code>. Great for standing up almost any open model fast, Omni multimodal models, or smaller/older GPUs.</li><li><b>SGLang</b> (LMSYS Org, Dec 2023): pairs a fast backend with a flexible frontend language for deep component customization. Strong day-zero support for DeepSeek, Qwen, Kimi and Z AI, plus large multi-node MoE deployments (like GB200 NVL72). CLI: <code>sglang.launch_server</code>. Pipeline-based image/video via <b>SGLang Diffusion</b>.</li><li><b>TensorRT-LLM</b> (NVIDIA): highest performance thanks to NVIDIA's handwritten (some closed-source) kernels for Hopper/Blackwell and NVFP4. Watch the major version! <b>V0 (0.X.Y)</b> is a TensorRT plugin; <b>V1 (1.X.Y, summer 2025)</b> is standalone PyTorch with <b>no TensorRT dependency</b>. CLI: <code>trtllm-serve</code> + <code>config.yaml</code>. Best installed via NVIDIA's official Docker images.</li></ul>`},
+{t:`lab`,kind:`engine`,h:`Lab: pick your engine and stack`,q:`Set the model family, hardware, traffic scale and priority. See which engine and serving layer Chapter 4 points to and why.`},
+{t:`match`,q:`Match each engine to its CLI launch command or distinguishing feature.`,pairs:[[`vLLM`,`vllm serve · broadest hardware incl. TPUs`],[`SGLang`,`sglang.launch_server · flexible frontend & Diffusion`],[`TensorRT-LLM V1`,`trtllm-serve + config.yaml · standalone PyTorch`],[`TensorRT-LLM V0`,`Legacy 0.X.Y plugin tied to TensorRT`]],why:`V1 dropped the TensorRT engine dependency and moved directly to PyTorch.`},
+{t:`sort`,q:`Does each engine support image and video generation models natively?`,bk:[`Yes`,`No`],items:[[`vLLM (via vLLM Omni)`,0],[`SGLang (via SGLang Diffusion)`,0],[`TensorRT-LLM`,1]],why:`For image and video models, use TensorRT, PyTorch, vLLM Omni or SGLang Diffusion—not TensorRT-LLM.`},
+{t:`mcq`,q:`You're deploying a brand-new open model on Google TPUs and want it running today. Which engine fits?`,o:[`vLLM`,`TensorRT-LLM`,`SGLang`,`TensorRT`],a:0,why:`vLLM has the broadest hardware support, including TPUs, and day-zero support for most open models.`},
+{t:`mcq`,q:`What changed between TensorRT-LLM V0 (0.X.Y) and V1 (1.X.Y)?`,o:[`V1 is a standalone PyTorch package with no dependency on TensorRT`,`V1 dropped support for NVIDIA GPUs`,`V1 removed continuous batching`,`V1 became closed-source`],a:0,why:`Despite the name, modern TensorRT-LLM V1 bypasses TensorRT's intermediate representation entirely.`},
+{t:`mcq`,q:`You're serving a giant MoE model (like DeepSeek) across multiple nodes on GB200 NVL72 and want high throughput with customization. Which engine stands out?`,o:[`SGLang`,`TensorRT (not LLM)`,`Hugging Face transformers`,`ONNX Runtime`],a:0,why:`SGLang works closely with labs like DeepSeek and Qwen and invests heavily in large multi-node MoE serving.`},
+{t:`multi`,q:`Which features are built into all three engines (vLLM, SGLang, TensorRT-LLM)? Select all that apply.`,o:[`Continuous batching`,`Quantization and prefix caching`,`Speculative decoding and disaggregation`,`Video generation in TensorRT-LLM`],a:[0,1,2],why:`All three support the core LLM optimization toolbox. Only vLLM and SGLang added image/video support.`}
+]},
+{id:`s7`,ln:2,title:`NVIDIA Dynamo`,ref:`§4.4 · pp. 111–112`,steps:[
+{t:`learn`,h:`Orchestrating inference engines at scale`,ref:`§4.4, pp. 111–112`,b:`<p><b>NVIDIA Dynamo</b> (announced at GTC, March 2025; Apache 2.0) sits <b>above</b> inference engines. It uses vLLM, SGLang or TensorRT-LLM as backends and coordinates large-scale distributed serving.</p><p>Its three headline capabilities (covered in detail in Chapter 5):</p><ul><li><b>KV cache re-use</b>: keeps KV data across requests and routes incoming requests based on prefix matches.</li><li><b>Disaggregation</b>: separates prefill and decode onto differently configured engines that scale independently.</li><li><b>Multi-node parallelism</b>: runs a single model replica across two or more nodes, typically with Expert Parallelism.</li></ul><p>Dynamo can aggregate runtime telemetry to adjust workers in real time—for instance, using an <b>SLA-based planner</b> that scales prefill and decode workers to hit your TTFT and TPS targets.</p><p>The tradeoff: <b>scale unlocks tools, not free wins</b>. Dynamo shines for huge models and heavy traffic (like trillion-parameter MoEs). For modest traffic where disaggregation and KV-aware routing won't pay off, it's extra complexity—just run an inference engine directly.</p>`},
+{t:`match`,q:`Match each Dynamo capability to what it does.`,pairs:[[`KV cache re-use`,`Routes requests by prefix match to reuse cached KV state`],[`Disaggregation`,`Splits prefill and decode onto separately scaled engines`],[`Multi-node parallelism`,`Spreads one model replica across multiple nodes`],[`SLA-based planner`,`Auto-scales workers to meet TTFT and TPS constraints`]],why:`Dynamo handles the distributed orchestration layer above individual engines.`},
+{t:`mcq`,q:`Which inference engines can serve as backends under NVIDIA Dynamo?`,o:[`vLLM, SGLang and TensorRT-LLM`,`Only TensorRT-LLM`,`Only PyTorch without an engine`,`Only ONNX Runtime`],a:0,why:`Dynamo is engine-agnostic across the three major engines, though TensorRT-LLM integrates most deeply.`},
+{t:`multi`,q:`When is NVIDIA Dynamo worth the added complexity? Select all that apply.`,o:[`Serving huge models like trillion-parameter MoEs`,`High-volume traffic where disaggregation and KV routing matter`,`Running a small prototype with a few requests per minute`,`Scaling prefill and decode workers independently against SLAs`],a:[0,1,3],why:`For small traffic, Dynamo is unnecessary overhead—run vLLM, SGLang or TensorRT-LLM directly.`},
+{t:`mcq`,q:`What general principle does the Dynamo section highlight?`,o:[`More scale gives you more optimization tools and techniques to apply`,`Always add the newest orchestration layer, regardless of traffic`,`Small models can never use Dynamo`,`Dynamo replaces GPUs`],a:0,why:`Just like Chapter 1's scale principle, techniques like disaggregation only pay off once traffic is large enough.`}
+]},
+{id:`s8`,ln:2,title:`Benchmarking and load testing`,ref:`§4.5–4.5.2 · pp. 112–114`,steps:[
+{t:`learn`,h:`Measure real workloads, not toy prompts`,ref:`§4.5–4.5.2, pp. 112–114`,b:`<p>Without accurate benchmarks, you can't tell if an optimization actually helped. The gold standard is <b>shadowing</b>: copying real production requests onto your test system without affecting live users.</p><p>When you simulate traffic instead, match production on four dimensions:</p><ul><li><b>Sequence lengths</b>: input (<b>ISL</b>) and output (<b>OSL</b>) token counts drive TTFT and memory use.</li><li><b>Traffic volume and pattern</b>: concurrency shapes batching; add <b>jitter</b> to mimic real arrivals.</li><li><b>Request contents</b>: real prompts determine cache hit rate and draft-token acceptance.</li><li><b>Input parameters</b>: temperature, reasoning effort and similar settings change runtime behavior.</li></ul><p>Common tools: <b>SGLang Genai-bench</b> (CLI + dashboard for any engine), <b>NVIDIA GenAI-Perf</b> (client-side latency/throughput tool), and <b>Locust</b> (general load tester simulating millions of users). Pair them with open-source eval datasets like <b>MMLU</b>, <b>gsm8k</b>, <b>SWE-bench</b> or <b>HumanEval</b> to get varied inputs and spot-check output quality.</p><p>Tips: start with a solid <b>baseline</b>, send enough traffic to avoid outlier noise, run multiple times and average, keep your harness consistent, and <b>change one variable at a time</b>—because optimizations can collide (like speculative decoding at very large batch sizes).</p>`},
+{t:`match`,q:`Match each benchmarking tool or dataset to its role.`,pairs:[[`SGLang Genai-bench`,`CLI and dashboard for any inference framework`],[`NVIDIA GenAI-Perf`,`Client-side tool for latency and throughput`],[`Locust`,`General load tester for huge user counts`],[`HumanEval / SWE-bench`,`Varied realistic inputs plus quality spot-checks`]],why:`Performance tools measure speed; matching eval datasets add realistic prompts and guard against quality regressions.`},
+{t:`multi`,q:`Which dimensions should a simulated LLM benchmark match to production? Select all that apply.`,o:[`Input and output sequence lengths (ISL / OSL)`,`Concurrency and jittered traffic patterns`,`Actual prompt contents (for cache hits & speculation)`,`Input parameters like temperature and reasoning effort`],a:[0,1,2,3],why:`All four dimensions shift real-world latency, throughput, memory and caching behavior.`},
+{t:`mcq`,q:`What is traffic shadowing in benchmarking?`,o:[`Copying live production requests to a test system without affecting the original response`,`Hiding slow requests from your P99 metric`,`Running only synthetic 10-token prompts`,`Turning off prefix caching permanently`],a:0,why:`Shadowing gives you the most realistic benchmark possible with zero user impact.`},
+{t:`mcq`,q:`Why should you test optimizations individually as well as together?`,o:[`Some optimizations interfere with each other, like speculative decoding with large batch sizes`,`You can only turn on one flag in an engine`,`Benchmarks only accept single-request tests`,`Combining flags always crashes CUDA`],a:0,why:`Testing one change at a time isolates what actually helped—and catches conflicts.`},
+{t:`mcq`,q:`Why might a code-completion team run HumanEval during performance benchmarking?`,o:[`To supply realistic code prompts and spot-check that optimizations didn't hurt output quality`,`To measure GPU power draw in watts`,`To replace Locust entirely`,`To compile CUDA kernels`],a:0,why:`Pick an eval dataset that mirrors what your production users actually send.`}
+]},
+{id:`s9`,ln:2,title:`Profiling performance`,ref:`§4.5.3 · pp. 114–115`,steps:[
+{t:`learn`,h:`Benchmarking says how; profiling says why`,ref:`§4.5.3, pp. 114–115`,b:`<p>Profiling goes one level deeper than benchmarking. A benchmark reports a summary number (like P90 TTFT = 350 ms). A <b>profiler</b> breaks down where every millisecond went across CPU, GPU and kernels.</p><p>Not everyone needs profiling daily. When tuning an off-the-shelf engine like TensorRT-LLM, you mostly loop on <b>configure → benchmark</b>. Profiling becomes essential when contributing to engines (vLLM/SGLang), writing custom PyTorch servers, or pushing new modalities like video generation.</p><table><tr><th>Profiler</th><th>Best for</th></tr><tr><td><b>PyTorch Profiler</b></td><td>Easy step-by-step CPU time, GPU time and memory usage</td></tr><tr><td><b>NVIDIA Nsight Systems (NSys)</b></td><td>System-wide CPU/GPU tracing across multiple GPUs and interconnects</td></tr><tr><td><b>NVIDIA Nsight Compute (NCU)</b></td><td>Deep dive into individual CUDA kernels (compute &amp; memory)</td></tr></table><p>A typical loop: profile with PyTorch Profiler → spot excess memory reads in activations → write or plug in a fused kernel → re-run system-level benchmarks to verify real latency gains.</p>`},
+{t:`match`,q:`Match each profiler to the scope it inspects.`,pairs:[[`PyTorch Profiler`,`Step-by-step CPU time, GPU time and memory usage`],[`Nsight Systems (NSys)`,`System-wide trace across CPUs, multiple GPUs and interconnects`],[`Nsight Compute (NCU)`,`In-depth compute and memory analysis of one CUDA kernel`]],why:`Start broad (PyTorch Profiler or NSys) to find the bottleneck, then zoom into one kernel with NCU if needed.`},
+{t:`sort`,q:`Is each task a job for benchmarking or profiling?`,bk:[`Benchmarking`,`Profiling`],items:[[`Measuring P90 TTFT under 100 concurrent users`,0],[`Finding out which CUDA kernel spent 40 ms`,1],[`Comparing two TensorRT-LLM config.yaml files`,0],[`Spotting excess memory reads inside an activation op`,1]],why:`Benchmarking tells you how fast the system is; profiling tells you why.`},
+{t:`mcq`,q:`When can you usually skip kernel profiling in day-to-day work?`,o:[`When configuring a mature inference engine like TensorRT-LLM for a standard model`,`When writing a brand-new fused CUDA kernel`,`When building a custom PyTorch server for a new video model`,`When debugging interconnect stalls inside vLLM`],a:0,why:`High-level engine users iterate with config changes and benchmarks; profiling is for custom code and engine work.`},
+{t:`mcq`,q:`After you write a fused kernel based on profiler findings, what must you do next?`,o:[`Insert it and re-run system-level benchmarks to confirm end-to-end latency improved`,`Skip benchmarking because profiler numbers are always enough`,`Delete your baseline results`,`Disable continuous batching`],a:0,why:`Profiling finds the suspect; benchmarking proves the fix actually improved the user-facing metric.`}
+]},
+{id:`s10`,ln:3,title:`Capstone: pick a software stack`,ref:`Uses all of Ch 4`,steps:[
+{t:`learn`,h:`The brief`,ref:`Practice scenario. The services are made up; the tradeoffs are the book's.`,b:`<p>Your team is shipping four services:</p><ul><li><b>A</b>: a day-zero open LLM on mixed hardware (including Google TPUs), needed live this week.</li><li><b>B</b>: a well-supported LLM on Hopper GPUs with strict latency SLAs and budget for deep tuning.</li><li><b>C</b>: a trillion-parameter MoE serving massive traffic with separate prefill and decode SLA targets.</li><li><b>D</b>: a custom image-generation pipeline on NVIDIA GPUs that uses a rare attention block.</li></ul><p>Choose the right layer and tools from Chapter 4 for each.</p>`},
+{t:`match`,q:`Match each service to the best software choice.`,pairs:[[`A: day-zero LLM on TPUs, fast launch`,`vLLM (broad hardware & day-0 support)`],[`B: standard LLM on Hopper, max speed`,`TensorRT-LLM V1 (NVIDIA-tuned kernels)`],[`C: huge MoE, massive traffic & SLAs`,`NVIDIA Dynamo over SGLang or TensorRT-LLM`],[`D: custom image pipeline on NVIDIA`,`PyTorch + torch.compile or TensorRT`]],why:`Match the abstraction level to your constraints: broad portability, peak tuned speed, multi-node orchestration or custom control.`},
+{t:`num`,q:`Service D runs 5 small elementwise kernels back-to-back on a 20 MB activation tensor (each kernel reads and writes 20 MB). How many MB of traffic are saved by fusing all 5 into 1 kernel?`,a:160,tol:0,unit:`MB`,why:`Unfused: 5 × 2 × 20 = 200 MB. Fused: 2 × 20 = 40 MB. Savings: 200 − 40 = 160 MB (4 intermediate round trips removed).`},
+{t:`mcq`,q:`For Service B, you want to be sure a new optimization actually helped P90 TTFT. Which benchmark approach is strongest?`,o:[`Shadow real production traffic, keep the setup fixed, and change one variable at a time`,`Send a single 5-token prompt once`,`Turn on three flags at once and compare to memory`,`Use the lowest single request time you see`],a:0,why:`Realistic traffic, a consistent harness, averaging and one-variable-at-a-time testing prevent misleading wins.`},
+{t:`mcq`,q:`Your team wants to inspect Service D's rare attention block to see why it's slow across CPUs and GPUs before rewriting a kernel. Which tool fits first?`,o:[`PyTorch Profiler (or Nsight Systems for multi-GPU traces)`,`Locust`,`safetensors`,`cuBLAS`],a:0,why:`Use a profiler to pinpoint where milliseconds go before hand-optimizing a kernel.`},
+{t:`open`,q:`A teammate suggests deploying NVIDIA Dynamo on a small prototype that gets 2 requests per minute. In 2–3 sentences, explain why you'd hold off.`,model:`<p>Example: "Dynamo is built for scale—disaggregation, KV-aware prefix routing and multi-node Expert Parallelism. At 2 requests per minute there isn't enough traffic for those features to pay off, so Dynamo just adds engineering complexity and operational overhead. Start with a single inference engine like vLLM or SGLang directly, benchmark it, and revisit Dynamo once traffic grows."</p>`}
+]},
+{id:`s11`,ln:3,title:`Review deck`,ref:`Flashcards for Ch 4`,steps:[
+{t:`cards`,h:`Flashcards`,cards:[[`Four software stack layers`,`CUDA → deep learning frameworks → inference engines → NVIDIA Dynamo.`],[`Key organizations`,`NVIDIA (CUDA–Dynamo), Hugging Face (registry, transformers/diffusers), Linux Foundation (PyTorch, vLLM), LMSYS Org (SGLang).`],[`Four parts of CUDA`,`Kernel (parallel GPU function), graph (DAG of repeated ops), driver (low-level hardware interface), runtime (launch/memory API).`],[`Is CUDA a language?`,`No. CUDA programs are usually written in C++ and compiled into CPU + GPU code with nvcc.`],[`BLAS / cuBLAS / GEMM`,`Linear algebra spec / CUDA implementation / General Matrix-Matrix Multiplication used in every linear layer.`],[`CUTLASS & CuTe`,`Template libraries for writing fast custom CUDA kernels (FlashAttention 3 uses CUTLASS).`],[`FlashInfer`,`Library of optimized LLM inference kernels (attention, fused sampling).`],[`Kernel selection`,`Picking the best kernel for a GPU generation. Mostly automatic; sometimes manual (e.g. DeepGEMM).`],[`Kernel fusion`,`Combining back-to-back kernels into one to eliminate wasted intermediate DRAM reads and writes.`],[`PyTorch`,`Industry-standard Python framework for training (autograd) and inference (torch.compile).`],[`torch.compile limit`,`Can't fuse custom plugin kernels like FlashAttention or DeepGEMM; best for rare architectures and lightweight chains.`],[`safetensors`,`Weights-only format: no executable code, memory-mapped for fast and safe shard loading.`],[`ONNX`,`Bundles model weights and execution graph into a portable format.`],[`ONNX Runtime vs TensorRT`,`Open source across many GPUs vs NVIDIA-only (strong out of the box for image/video).`],[`transformers / diffusers`,`Hugging Face reference implementations, config.json and download utilities—not production engines.`],[`vLLM`,`Linux Foundation engine (vllm serve). Broadest hardware (incl. TPUs) and model support; vLLM Omni for multimodal.`],[`SGLang`,`LMSYS engine (sglang.launch_server). Flexible frontend, strong multi-node MoE, SGLang Diffusion for image/video.`],[`TensorRT-LLM V0 vs V1`,`V0 (0.X.Y) is a TensorRT plugin. V1 (1.X.Y) is standalone PyTorch with no TensorRT dependency.`],[`TensorRT-LLM tradeoff`,`Highest performance (NVIDIA custom kernels, NVFP4), steepest learning curve, NVIDIA-only, no image/video.`],[`NVIDIA Dynamo`,`Apache 2.0 orchestration layer above vLLM/SGLang/TensorRT-LLM: KV routing, disaggregation, multi-node parallelism.`],[`When to skip Dynamo`,`Low or modest traffic where disaggregation and KV routing add overhead without enough payoff.`],[`Traffic shadowing`,`Copying live production requests to a test system without affecting real users.`],[`4 simulated benchmark dims`,`ISL/OSL sequence lengths, traffic volume/jitter, actual prompt contents, input parameters.`],[`Benchmarking tools`,`SGLang Genai-bench, NVIDIA GenAI-Perf, Locust; plus evals like MMLU, gsm8k, SWE-bench, HumanEval.`],[`Profilers`,`PyTorch Profiler (step-by-step), Nsight Systems / NSys (multi-GPU system trace), Nsight Compute / NCU (single kernel).`]]}
+]}
+];
+</script>
+
+<script>
+{
+const app=document.getElementById('app');
+const LS=CH.ls;
+let S={ans:{},pos:{l:null,s:0},fin:{},at:{},last:null};
+let T={},raf=0;
+const typeName={mcq:`Quick check`,multi:`Select all`,match:`Match`,order:`Put in order`,sort:`Sort`,num:`Calculate`,open:`Think it through`,lab:`Lab`,cards:`Review`};
+const graded=s=>[`mcq`,`multi`,`match`,`order`,`sort`,`num`].includes(s.t);
+const key=(li,si)=>L[li].id+':'+si;
+const stepsOf=li=>[...L[li].steps,{t:`end`}];
+const col=li=>LINES[L[li].ln].c;
+
+function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296}}
+function perm(n,seed){const r=rng(seed),b=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}if(n>1&&b.every((v,i)=>v===i))b.reverse();return b}
+
+function score(li){let g=0,c=0,a=0;L[li].steps.forEach((s,i)=>{if(!graded(s))return;g++;const r=S.ans[key(li,i)];if(r){a++;if(r.ok)c++}});return{g,c,a}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+
+function home(){
+  let tg=0,tc=0,done=0,prev=null;
+  const rows=L.map((l,i)=>{
+    const sc=score(i);tg+=sc.g;tc+=sc.c;if(S.fin[l.id])done++;
+    let h='';
+    if(l.ln!==prev){const ln=LINES[l.ln];h+=`<div class="ln ${i===0?'first':''}" style="--c:${prev==null?ln.c:LINES[prev].c}"><span class="rail"><span class="ix">${ln.b}</span></span><div><h2>${ln.n}: ${ln.t}</h2></div><span></span></div>`;prev=l.ln}
+    const fin=S.fin[l.id];
+    const badge=sc.g?(sc.a?`<span class="sc ${sc.c===sc.g?'full':''}">${sc.c}/${sc.g}</span>`:`<span class="sc">${sc.g} Qs</span>`):`<span class="sc">${fin?'Done':'Cards'}</span>`;
+    h+=`<button class="st ${i===L.length-1?'last':''}" style="--c:${col(i)}" data-act="go" data-i="${i}"><span class="rail"><i class="dot ${fin?'done':''}"></i></span><span class="tx"><b>${l.title}</b><small>${l.ref}</small></span>${badge}</button>`;
+    return h}).join('');
+  const lt=S.last!=null&&L[S.last]?L[S.last]:null;const hub=/github\.io$/.test(location.hostname)?`<a class="hub" href="../">← All chapters</a>`:'';
+  app.innerHTML=`<header class="top"><div class="wrap">${hub}<h1>${CH.h}</h1><p>${CH.p}</p><div class="row"><button class="big" data-act="go" data-i="${lt?S.last:0}">${lt?'Continue: '+lt.title:'Start at station 1'} →</button><span class="stat"><b>${done}/${L.length}</b>stations</span><span class="stat"><b>${tc}/${tg}</b>correct</span></div></div></header><main class="map wrap">${rows}<p class="note">Your progress is saved in this browser on this device. The summaries and exercises are original study material based on the book, with page references for further reading.</p></main>`;
+}
+
+function lesson(){
+  const li=S.pos.l,st=stepsOf(li),si=Math.min(S.pos.s,st.length-1),s=st[si],k=key(li,si),r=S.ans[k];
+  if(T._k!==k){T=r?JSON.parse(JSON.stringify(r.v)):{};T._k=k}
+  S.at[L[li].id]=si;S.last=li;
+  if(s.t===`end`)S.fin[L[li].id]=1;
+  const prog=st.map((x,i)=>{const rr=S.ans[key(li,i)];let c=graded(x)?(rr?(rr.ok?'ok':'bad'):''):(i<si||S.fin[L[li].id]?'seen':'');return`<i class="${c} ${i===si?'cur':''}"></i>`}).join('');
+  const lk=!!r;
+  let body=R[s.t](s,k,lk,li);
+  if(graded(s)&&r)body+=fb(s,r.ok);
+  let pri;
+  if(s.t===`end`)pri=li<L.length-1?`<button class="btn pri" data-act="nextl">Next station →</button>`:`<button class="btn pri" data-act="map">Back to map</button>`;
+  else if(graded(s)&&!r)pri=`<button class="btn pri" data-act="check" ${ready(s)?'':'disabled'}>Check</button>`;
+  else pri=`<button class="btn pri" data-act="next">Next →</button>`;
+  app.innerHTML=`<header class="lh" style="--c:${col(li)}"><div class="wrap"><button class="back" data-act="map" aria-label="Back to map">← Map</button><div><small>${LINES[L[li].ln].n} · Station ${li+1} of ${L.length}</small><b>${L[li].title}</b></div></div><div class="wrap prog" aria-hidden="true">${prog}</div></header><main class="wrap card" id="card" style="--c:${col(li)}">${body}</main><nav class="nav"><div class="wrap"><button class="btn" data-act="prev">← Back</button><span>${si+1} / ${st.length}</span>${pri}</div></nav>`;
+  if(s.t===`lab`)LAB[s.kind].init();
+}
+
+function ready(s){
+  if(s.t===`mcq`)return T.sel!=null;
+  if(s.t===`multi`)return(T.sel||[]).length>0;
+  if(s.t===`match`)return s.pairs.every((p,i)=>T.m&&T.m[i]!=null&&T.m[i]!=='');
+  if(s.t===`sort`)return s.items.every((p,i)=>T.s&&T.s[i]!=null);
+  if(s.t===`num`)return T.n!=null&&!isNaN(parseNum(T.n));
+  return true}
+const parseNum=v=>parseFloat(String(v).replace(/[,$\s]/g,''));
+function grade(s){
+  if(s.t===`mcq`)return T.sel===s.a;
+  if(s.t===`multi`)return[...T.sel].sort().join()===[...s.a].sort().join();
+  if(s.t===`match`)return s.pairs.every((p,i)=>+T.m[i]===i);
+  if(s.t===`order`)return T.o.every((v,i)=>v===i);
+  if(s.t===`sort`)return s.items.every((it,i)=>T.s[i]===it[1]);
+  if(s.t===`num`)return Math.abs(parseNum(T.n)-s.a)<=(s.tol||0)+1e-9;
+  return true}
+function fb(s,ok){
+  let x='';
+  if(!ok&&s.t===`num`)x=`<p>Answer: <b>${s.a.toLocaleString()} ${s.unit}</b></p>`;
+  if(!ok&&s.t===`order`)x=`<p>Correct order:</p><ol>${s.items.map(t=>`<li>${t}</li>`).join('')}</ol>`;
+  const why=s.why?`<p>${s.why}</p>`:'';
+  return`<div class="fb ${ok?'ok':'bad'}" role="status"><b>${ok?'Correct.':'Not quite.'}</b>${x}${why}<button class="link" data-act="retry">Try this one again</button></div>`}
+
+const R={
+learn:(s)=>`<p class="kick">Read · ${s.ref}</p><h2>${s.h}</h2><div class="prose">${s.b}</div>`,
+mcq:(s,k,lk)=>{const p=perm(s.o.length,k);return`<p class="kick">${typeName.mcq}</p><p class="q">${s.q}</p><div class="opts">${p.map(i=>{let c=T.sel===i?'sel':'';if(lk){if(i===s.a)c='ok';else if(T.sel===i)c='bad'}return`<button class="opt ${c}" data-act="pick" data-i="${i}" ${lk?'disabled':''}>${s.o[i]}</button>`}).join('')}</div>`},
+multi:(s,k,lk)=>{const p=perm(s.o.length,k),sel=T.sel||[];return`<p class="kick">${typeName.multi}</p><p class="q">${s.q}</p><div class="opts">${p.map(i=>{const on=sel.includes(i),right=s.a.includes(i);let c=on?'sel':'';if(lk){c=on?(right?'ok':'bad'):(right?'miss':'')}return`<button class="opt ${c}" data-act="tog" data-i="${i}" aria-pressed="${on}" ${lk?'disabled':''}>${on?'☑':'☐'}&nbsp; ${s.o[i]}</button>`}).join('')}</div>`},
+match:(s,k,lk)=>{const p=perm(s.pairs.length,k);T.m=T.m||{};return`<p class="kick">${typeName.match}</p><p class="q">${s.q}</p>${s.pairs.map((pr,i)=>{const v=T.m[i]??'';let mk='';if(lk)mk=+v===i?`<span class="mk ok">✓ Correct</span>`:`<span class="mk bad">✗ Correct match: ${pr[1]}</span>`;return`<div class="mrow"><span>${pr[0]}</span><div><select id="m-${k}-${i}" data-act="match" data-i="${i}" ${lk?'disabled':''} aria-label="Match for ${pr[0]}"><option value="">Choose…</option>${p.map(j=>`<option value="${j}" ${String(v)===String(j)?'selected':''}>${s.pairs[j][1]}</option>`).join('')}</select>${mk}</div></div>`}).join('')}`},
+order:(s,k,lk)=>{if(!T.o)T.o=perm(s.items.length,k);const n=T.o.length;return`<p class="kick">${typeName.order}</p><p class="q">${s.q}</p><p class="hint">Use the arrows to reorder, first at the top.</p>${T.o.map((v,i)=>`<div class="orow"><em>${i+1}</em><span>${s.items[v]}${lk?(v===i?' <span class="mk ok">✓</span>':' <span class="mk bad">✗</span>'):''}</span><span class="ud"><button data-act="up" data-i="${i}" aria-label="Move up" ${lk||i===0?'disabled':''}>↑</button><button data-act="down" data-i="${i}" aria-label="Move down" ${lk||i===n-1?'disabled':''}>↓</button></span></div>`).join('')}`},
+sort:(s,k,lk)=>{const p=perm(s.items.length,k);T.s=T.s||{};return`<p class="kick">${typeName.sort}</p><p class="q">${s.q}</p>${p.map(i=>{const it=s.items[i],v=T.s[i];return`<div class="srow"><span>${it[0]}</span><div class="seg" role="group">${s.bk.map((b,j)=>{let c=v===j?'sel':'';if(lk){if(j===it[1]&&v===j)c='ok';else if(v===j)c='bad'}return`<button class="${c}" data-act="bk" data-i="${i}" data-b="${j}" aria-pressed="${v===j}" ${lk?'disabled':''}>${b}</button>`}).join('')}</div>${lk&&v!==it[1]?`<span class="mk bad">Belongs in: ${s.bk[it[1]]}</span>`:''}</div>`}).join('')}`},
+num:(s,k,lk)=>`<p class="kick">${typeName.num}</p><p class="q">${s.q}</p><div class="num"><input type="text" inputmode="decimal" id="n-${k}" data-act="num" value="${T.n??''}" ${lk?'disabled':''} aria-label="Your answer" autocomplete="off"><span>${s.unit}</span></div>`,
+open:(s,k)=>`<p class="kick">${typeName.open}</p><p class="q">${s.q}</p><textarea id="t-${k}" data-act="txt" placeholder="Write your answer before you look at the model answer…">${(T.txt||'').replace(/</g,'&lt;')}</textarea>${T.shown?`<div class="model"><b>Model answer</b>${s.model}</div>`:`<button class="link" data-act="reveal">Show model answer</button>`}`,
+lab:(s)=>`<p class="kick">${typeName.lab}</p><h2>${s.h}</h2><p class="q" style="font-weight:500">${s.q}</p>${LAB[s.kind].html()}`,
+cards:(s)=>{const n=s.cards.length;T.ci=T.ci||0;const c=s.cards[T.ci];return`<p class="kick">${typeName.cards} · ${n} cards</p><h2>${s.h}</h2><p class="hint" style="margin:0 0 14px">Tap the card to flip it. Try to say the answer first.</p><div class="deck"><button class="fc ${T.flip?'back':''}" data-act="flip" aria-live="polite"><span><small>${T.flip?'Answer':'Term'} · ${T.ci+1}/${n}</small>${T.flip?c[1]:c[0]}</span></button><div class="dk"><button class="btn" data-act="cprev" ${T.ci===0?'disabled':''}>← Prev</button><button class="btn" data-act="cnext" ${T.ci===n-1?'disabled':''}>Next card →</button></div></div>`},
+end:(s,k,lk,li)=>{const sc=score(li),miss=L[li].steps.map((x,i)=>[x,i]).filter(([x,i])=>graded(x)&&!(S.ans[key(li,i)]?.ok));const pct=sc.g?Math.round(sc.c/sc.g*100):100;return`<p class="kick">Station complete</p><h2>${L[li].title}</h2>${sc.g?`<p class="score">${sc.c}/${sc.g}</p><p>${pct===100?'Every answer correct. On to the next station.':pct>=70?'Solid. Have another go at the ones you missed so they stick.':'Worth one more pass: retry the missed ones, then reread the summaries.'}</p>`:`<p>Review deck finished. ${CH.next}</p>`}${miss.length?`<h3 style="margin-top:22px">To revisit</h3><ul class="miss">${miss.map(([x])=>`<li>${x.q}</li>`).join('')}</ul><button class="btn" data-act="redo" style="margin-top:10px">Retry missed questions</button>`:''}<p class="ref">Book reference: ${L[li].ref}</p>`}
+};
+
+/* labs */
+let ro=null;
+const $id=i=>document.getElementById(i);
+const LAB={};
+const seg=(name,arr,cur,lab)=>`<div><b>${name}</b><div class="seg" role="group" style="margin-top:6px">${arr.map((x,i)=>`<button data-act="labact" data-g="${lab}" data-v="${i}" class="${cur===i?'sel':''}" aria-pressed="${cur===i}">${Array.isArray(x)?x[0]:x}</button>`).join('')}</div></div>`;
+
+const TENSORS=[1,4,16,64,128,256,512];
+const BWS=[[`H100 (3.35 TB/s)`,3350],[`H200 (4.8 TB/s)`,4800],[`B200 (8 TB/s)`,8000]];
+const fmtTime=ms=>ms<1?`${(ms*1000).toFixed(0)} µs`:ms<1000?`${ms.toFixed(2)} ms`:`${(ms/1000).toFixed(2)} s`;
+
+LAB.fusion={
+ html(){T.kn=T.kn??3;T.ti=T.ti??3;T.bi=T.bi??0;return`<div class="lab">
+  <label for="r-kn">Chained kernels <output id="o-kn"></output><input type="range" id="r-kn" data-act="lab" min="2" max="8" step="1" value="${T.kn}"></label>
+  <label for="r-ti">Tensor size <output id="o-ti"></output><input type="range" id="r-ti" data-act="lab" min="0" max="${TENSORS.length-1}" step="1" value="${T.ti}"></label>
+  ${seg(`GPU memory bandwidth`,BWS,T.bi,`b`)}
+  <div id="fbars"></div>
+  <div class="calc" id="fcalc"></div>
+  <p class="hint" style="margin:0">Assumes each kernel reads the tensor once and writes it once. Real fused kernels also depend on SRAM/cache size, register pressure and whether the ops can be combined cleanly.</p>
+ </div>`},
+ init(){this.draw()},
+ input(t){if(t.id==='r-kn')T.kn=+t.value;else if(t.id==='r-ti')T.ti=+t.value;this.draw()},
+ act(b){T.bi=+b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});this.draw()},
+ draw(){
+  const k=T.kn,sz=TENSORS[T.ti],[bn,bw]=BWS[T.bi];
+  $id('o-kn').textContent=`${k} kernels in a row`;
+  $id('o-ti').textContent=`${sz} MB tensor`;
+  const unfused=k*2*sz, pair=Math.ceil(k/2)*2*sz, fused=2*sz;
+  const saved=unfused-fused, pct=Math.round(saved/unfused*100);
+  const tUn=(unfused/1000)/bw*1000, tFu=(fused/1000)/bw*1000;
+  $id('fbars').innerHTML=
+    `<div class="pbar"><span>Unfused (${k*2} trips)</span><div class="trk"><i class="raw" style="width:100%"></i></div><em>${unfused.toLocaleString()} MB</em></div>`+
+    `<div class="pbar"><span>Paired (${Math.ceil(k/2)*2} trips)</span><div class="trk"><i class="raw" style="width:${(pair/unfused*100).toFixed(1)}%;opacity:.55"></i></div><em>${pair.toLocaleString()} MB</em></div>`+
+    `<div class="pbar"><span>Fused (2 trips)</span><div class="trk"><i class="fin" style="width:${(fused/unfused*100).toFixed(1)}%"></i></div><em>${fused.toLocaleString()} MB</em></div>`;
+  $id('fcalc').innerHTML=
+    `<div>Traffic saved<b>${saved.toLocaleString()} MB (${pct}%)</b></div>`+
+    `<div>Unfused DRAM time<b>${fmtTime(tUn)}</b></div>`+
+    `<div>Fused DRAM time<b>${fmtTime(tFu)}</b></div>`+
+    `<div>Round-trip factor<b>${k}× fewer</b></div>`;
+ }
+};
+
+const M_FAM=[`New open LLM (day 0)`,`Large MoE (e.g. DeepSeek)`,`Well-supported LLM`,`Image / video model`,`Custom / rare arch`];
+const M_HW=[`Hopper / Blackwell`,`Older / smaller GPU`,`AMD / TPU`];
+const M_SC=[`Modest / single node`,`Huge multi-node / SLA`];
+const M_GO=[`Fast setup`,`Max performance`];
+
+function pickStack(f,h,sc,g){
+  if(f===3){
+    if(h===0&&g===1)return{title:`TensorRT or PyTorch`,tags:[`Image/video`,`NVIDIA-only`,`SGLang Diffusion`],why:`TensorRT-LLM does not support image or video generation. Use TensorRT for strong out-of-the-box NVIDIA runtime speed, or PyTorch/SGLang Diffusion if you want a pipeline-style engine experience.`};
+    if(h===2)return{title:`vLLM Omni (or SGLang Diffusion on AMD)`,tags:[`Image/video`,`Broad hardware`],why:`For non-NVIDIA accelerators, TensorRT isn't an option. vLLM Omni covers multimodal inputs/outputs across GPUs and TPUs; SGLang Diffusion supports NVIDIA and AMD.`};
+    return{title:`SGLang Diffusion or vLLM Omni`,tags:[`Pipeline abstraction`,`Fast setup`],why:`Both added image and video generation support in late 2025. SGLang Diffusion uses a stage pipeline that maps closely to diffusion architectures.`};
+  }
+  if(f===4){
+    return{title:`PyTorch + torch.compile`,tags:[`Custom arch`,`safetensors`,`PyTorch Profiler`],why:`For rare architectures without engine support, write clean PyTorch and compile with torch.compile for automatic kernel selection and fusion. Reach for PyTorch Profiler when tuning bottlenecks.`};
+  }
+  let eng=`vLLM`,why=`vLLM gives the broadest hardware and day-zero model support with an easy vllm serve setup.`,tags=[`vllm serve`,`Apache 2.0`,`safetensors`];
+  if(h===2){
+    eng=f===1?`vLLM (or SGLang on AMD)`:`vLLM`;
+    tags=[`Broad hardware`,eng===`vLLM`?`vllm serve`:`sglang.launch_server`];
+    why=f===1?`TensorRT-LLM is NVIDIA-only. Use SGLang on AMD for strong MoE throughput, or vLLM across AMD/Intel GPUs and TPUs.`:`TensorRT-LLM is NVIDIA-only, so vLLM is the safest choice for AMD, Intel GPUs and Google TPUs.`;
+  }else if(h===1){
+    eng=`vLLM`;tags=[`vllm serve`,`Fast setup`,`Older/smaller GPU`];
+    why=`On smaller or older GPUs, TensorRT-LLM offers fewer benefits over vLLM, which is much easier to stand up and configure.`;
+  }else if(f===1){
+    if(g===1&&sc===1){eng=`SGLang or TensorRT-LLM V1`;tags=[`Multi-node MoE`,`GB200 NVL72`];why=`SGLang excels at multi-node MoE throughput and day-zero DeepSeek/Qwen support; TensorRT-LLM V1 hits the peak performance ceiling on Hopper/Blackwell if you invest the tuning effort.`}
+    else{eng=`SGLang`;tags=[`sglang.launch_server`,`MoE optimized`,`Day-0 support`];why=`SGLang works closely with labs like DeepSeek, Qwen and Kimi on Multi-Latent Attention and large-scale MoE serving.`;}
+  }else if(f===2&&g===1){
+    eng=`TensorRT-LLM V1`;tags=[`trtllm-serve`,`config.yaml`,`Official Docker`];
+    why=`On Hopper/Blackwell with a well-supported LLM, TensorRT-LLM V1 delivers the highest performance via NVIDIA's custom fused kernels and NVFP4 support. Watch that you're on V1 (1.X.Y), not legacy V0.`;
+  }else if(f===0){
+    eng=`vLLM`;tags=[`Day-0 support`,`vllm serve`,`Fast setup`];
+    why=`Almost every open LLM integrates with vLLM on day zero, making it the quickest way to ship a solid server right away.`;
+  }
+  const orch=sc===1?` + NVIDIA Dynamo`:``;
+  if(sc===1){tags.push(`KV-aware routing`,`Disaggregation`,`SLA planner`);why+=` At huge multi-node scale with tight SLAs, add NVIDIA Dynamo on top for prefix-aware routing, disaggregated prefill/decode and SLA-based worker scaling.`}
+  else{why+=` At modest traffic, skip Dynamo to avoid unnecessary orchestration overhead.`}
+  return{title:eng+orch,tags,why};
+}
+
+LAB.engine={
+ html(){T.mf=T.mf??0;T.mh=T.mh??0;T.ms=T.ms??0;T.mg=T.mg??0;return`<div class="lab">
+  ${seg(`Model family`,M_FAM,T.mf,`f`)}
+  ${seg(`Hardware`,M_HW,T.mh,`h`)}
+  ${seg(`Traffic scale`,M_SC,T.ms,`s`)}
+  ${seg(`Priority`,M_GO,T.mg,`g`)}
+  <div class="rec" id="erec" role="status"></div>
+  <p class="hint" style="margin:0">Based on Chapter 4's tradeoffs (§4.2–4.4). Always benchmark your exact model, sequence lengths and traffic pattern before locking in a stack.</p>
+ </div>`},
+ init(){this.draw()},
+ input(){},
+ act(b){const k={f:'mf',h:'mh',s:'ms',g:'mg'}[b.dataset.g];T[k]=+b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});this.draw()},
+ draw(){const r=pickStack(T.mf,T.mh,T.ms,T.mg);
+  $id('erec').innerHTML=`<small style="font-weight:700;color:var(--c)">Recommended stack</small><h3>${r.title}</h3><p>${r.why}</p><div class="tags">${r.tags.map(t=>`<span>${t}</span>`).join('')}</div>`}
+};
+
+function view(){cancelAnimationFrame(raf);ro?.disconnect();if(S.pos.l==null)home();else lesson();save()}
+function move(d){const st=stepsOf(S.pos.l);const n=S.pos.s+d;if(n<0){S.pos.l=null}else if(n<st.length){S.pos.s=n}view();scrollTo(0,0)}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,i=+b.dataset.i;
+  const li=S.pos.l,s=li!=null?stepsOf(li)[S.pos.s]:null;
+  if(a===`go`){S.pos={l:i,s:S.fin[L[i].id]?0:(S.at[L[i].id]||0)};T={};view();scrollTo(0,0)}
+  else if(a===`map`){S.pos.l=null;view();scrollTo(0,0)}
+  else if(a===`next`)move(1);
+  else if(a===`prev`)move(-1);
+  else if(a===`nextl`){S.pos={l:li+1,s:0};view();scrollTo(0,0)}
+  else if(a===`pick`){T.sel=i;view()}
+  else if(a===`tog`){const sel=T.sel||[];T.sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i];view()}
+  else if(a===`bk`){T.s=T.s||{};T.s[i]=+b.dataset.b;view()}
+  else if(a===`up`||a===`down`){const j=a===`up`?i-1:i+1;[T.o[i],T.o[j]]=[T.o[j],T.o[i]];view();document.querySelectorAll(`[data-act="${a}"]`)[j]?.focus()}
+  else if(a===`check`){if(!ready(s))return;const k=key(li,S.pos.s);const v=JSON.parse(JSON.stringify(T));S.ans[k]={ok:grade(s),v};view()}
+  else if(a===`retry`){const k=key(li,S.pos.s);delete S.ans[k];T={};view()}
+  else if(a===`reveal`){T.shown=1;view()}
+  else if(a===`labact`)LAB[s.kind].act(b);
+  else if(a===`flip`){T.flip=!T.flip;view()}
+  else if(a===`cnext`||a===`cprev`){T.ci+=a===`cnext`?1:-1;T.flip=0;view()}
+  else if(a===`redo`){let first=null;L[li].steps.forEach((x,j)=>{const k=key(li,j);if(graded(x)&&!(S.ans[k]?.ok)){delete S.ans[k];if(first==null)first=j}});T={};S.pos.s=first??0;view();scrollTo(0,0)}
+});
+app.addEventListener('change',e=>{const t=e.target;if(t.dataset.act===`match`){T.m=T.m||{};T.m[+t.dataset.i]=t.value;view();document.getElementById(t.id)?.focus()}});
+app.addEventListener('input',e=>{const t=e.target,a=t.dataset.act;
+  if(a===`num`){T.n=t.value;const c=document.querySelector('[data-act="check"]');if(c)c.disabled=!ready(stepsOf(S.pos.l)[S.pos.s])}
+  else if(a===`txt`){T.txt=t.value}
+  else if(a===`lab`)LAB[stepsOf(S.pos.l)[S.pos.s].kind].input(t);
+});
+app.addEventListener('keydown',e=>{if(e.key===`Enter`&&e.target.dataset.act===`num`){document.querySelector('[data-act="check"]:not(:disabled)')?.click()}});
+addEventListener('keydown',e=>{if(S.pos.l==null||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key===`ArrowRight`)document.querySelector('[data-act="next"],[data-act="nextl"]')?.click();if(e.key===`ArrowLeft`)move(-1)});
+
+function start(d){let x=d&&d.ans?d:null;if(!x){try{x=JSON.parse(localStorage.getItem(LS))}catch(e){}}if(x&&x.ans)S=Object.assign(S,x);S.fin=S.fin||{};S.at=S.at||{};S.pos=S.pos||{l:null,s:0};view()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
