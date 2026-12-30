@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inference Engineering · Ch 5 workbook</title>
+<meta name="claude:search" content="An interactive study workbook for Chapter 5 (Techniques) of the book Inference Engineering: quantization and number formats, speculative decoding (draft-target, Medusa, EAGLE, n-gram, lookahead), prefix caching and KV storage tiers, cache-aware routing, long context handling, model parallelism (PP, TP, EP), multi-node inference and disaggregated serving with NVIDIA Dynamo. Twelve stations with two hands-on labs and flashcards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0b0b0c,#eef1f5);--mut:light-dark(#5b6170,#9aa3b2);--line:light-dark(#e3e6eb,#29303b);--card:light-dark(#fff,#151a22);--soft:light-dark(#f3f5f8,#1a2029);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--okbg:light-dark(#e7f6ee,#0f2a1d);--badbg:light-dark(#fdecea,#2e1513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap" style="padding-top:40px"><h1 style="font-size:40px;font-weight:800">Inference Engineering · Chapter 5</h1><p>Loading the workbook…</p></div></div>
+
+<style>
+.top{background:light-dark(#0b0b0c,#1a2029);color:#fff;padding:36px 0 30px}
+.top h1{font-size:clamp(32px,6vw,50px);font-weight:800;letter-spacing:-.01em}
+.top p{margin:10px 0 0;max-width:60ch;opacity:.8}
+.top .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+.big{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--amber);color:#111;font-weight:700}
+.stat{font-size:15px;opacity:.85}
+.stat b{font-size:22px;margin-right:4px}
+.map{padding:26px 0 60px}
+.st,.ln{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.st{min-height:76px;border:0;background:none;width:100%;text-align:left;padding:0;border-radius:12px}
+.st:hover .tx b{text-decoration:underline}
+.rail{position:relative;align-self:stretch;display:grid;place-items:center}
+.rail::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:10px;margin-left:-5px;background:var(--c)}
+.first .rail::before{top:50%}.last .rail::before{bottom:50%}
+.dot{position:relative;width:26px;height:26px;border-radius:50%;background:var(--bg);border:6px solid var(--c);display:grid;place-items:center}
+.dot.done{background:var(--c)}
+.dot.done::after{content:"";width:7px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.ix{position:relative;width:40px;height:40px;border-radius:12px;background:var(--bg);border:5px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:16px}
+.ln{min-height:64px}
+.ln h2{font-size:22px;font-weight:800}
+.ln small{display:block;color:var(--mut);font-size:14px}
+.tx b{display:block;font-size:18px;font-weight:700;line-height:1.25}
+.tx small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.sc{font-weight:700;font-size:15px;padding:4px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.sc.full{background:var(--okbg);color:var(--green)}
+.note{color:var(--mut);font-size:14px;margin-top:18px}
+</style>
+
+<style>
+.lh{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.lh .wrap{display:flex;gap:12px;align-items:center;padding-top:10px;padding-bottom:10px}
+.back{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:none;font-weight:600;flex:none}
+.lh small{display:block;color:var(--mut);font-size:13px}
+.lh b{display:block;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog{display:flex;gap:3px;padding-bottom:10px}
+.prog i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.prog i.seen{background:var(--mut);opacity:.45}.prog i.ok{background:var(--green)}.prog i.bad{background:var(--red)}
+.prog i.cur{outline:2px solid var(--ink);outline-offset:1px}
+.card{padding-top:26px;padding-bottom:130px}
+.kick{font-size:14px;font-weight:700;color:var(--c);margin:0 0 8px}
+.card h2{font-size:clamp(26px,4.6vw,36px);font-weight:800;margin-bottom:14px}
+.q{font-size:19px;font-weight:600;line-height:1.4;margin:0 0 16px}
+.prose p,.prose li{max-width:66ch}
+.prose ul{padding-left:20px}.prose li{margin:6px 0}
+.prose table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+.prose td,.prose th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.prose th{font-weight:700}
+.ref{color:var(--mut);font-size:14px;margin-top:18px}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--card);line-height:1.4}
+.opt.sel{border-color:var(--ink)}
+.opt.ok{border-color:var(--green);background:var(--okbg)}
+.opt.bad{border-color:var(--red);background:var(--badbg)}
+.opt.miss{border-color:var(--green);border-style:dashed}
+.opt:disabled{cursor:default;color:inherit}
+.hint{color:var(--mut);font-size:14px;margin:-8px 0 14px}
+.mrow,.srow,.orow{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mrow{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+@media(max-width:560px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.mrow span,.srow span{font-weight:600}
+select,input[type=text],textarea{width:100%;min-height:46px;padding:10px 12px;font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:120px;resize:vertical}
+.mk{font-size:14px;font-weight:600}
+.mk.ok{color:var(--green)}.mk.bad{color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.seg button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button.ok{background:var(--green);border-color:var(--green);color:#fff}
+.seg button.bad{background:var(--red);border-color:var(--red);color:#fff}
+.orow{grid-template-columns:32px minmax(0,1fr) auto;align-items:center}
+.orow em{font-style:normal;font-weight:800;font-size:20px;color:var(--c)}
+.ud{display:flex;gap:6px}
+.ud button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:18px}
+.ud button:disabled{opacity:.3}
+.num{display:flex;gap:10px;align-items:center;max-width:360px}
+.num span{font-weight:600;white-space:nowrap}
+.fb{margin-top:20px;padding:16px;border-radius:12px;border-left:6px solid}
+.fb.ok{background:var(--okbg);border-color:var(--green)}
+.fb.bad{background:var(--badbg);border-color:var(--red)}
+.fb p{margin:6px 0 0}
+.fb ol{margin:8px 0 0;padding-left:22px}
+.link{background:none;border:0;padding:0;margin-top:10px;font-weight:700;text-decoration:underline;min-height:44px}
+.model{margin-top:16px;padding:16px;border-radius:12px;background:var(--soft)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.nav .wrap{display:flex;align-items:center;gap:12px}
+.nav span{flex:1;text-align:center;color:var(--mut);font-size:14px}
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:none;font-weight:700}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri:disabled{opacity:.35;cursor:default}
+</style>
+
+<style>
+.lab{display:grid;gap:14px}
+.lab label{display:grid;gap:4px;font-weight:600}
+.lab output{font-weight:800;color:var(--c)}
+input[type=range]{width:100%;height:44px;accent-color:var(--c)}
+.calc{display:flex;flex-wrap:wrap;gap:8px}
+.calc div{padding:10px 14px;border-radius:10px;background:var(--soft);font-size:14px}
+.calc b{display:block;font-size:22px}
+.pbar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.pbar span{font-weight:600}.pbar em{font-style:normal;font-weight:700;text-align:right}
+.trk{position:relative;height:18px;border-radius:6px;background:var(--soft);overflow:hidden}
+.trk i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .25s}
+.trk .raw{background:var(--c);opacity:.28}.trk .fin{background:var(--c)}
+.verd{padding:14px 16px;border-radius:12px;font-weight:700}
+.verd.ok{background:var(--okbg);color:var(--green)}
+.verd.warn{background:light-dark(#fff6e0,#2b2410);color:light-dark(#8a5a00,#ffcf5c)}
+.verd.bad{background:var(--badbg);color:var(--red)}
+.hub{display:inline-block;color:#fff;opacity:.8;margin-bottom:14px;font-weight:600}
+.deck{display:grid;gap:12px}
+.fc{min-height:220px;border-radius:16px;border:3px solid var(--c);background:var(--card);padding:24px;display:grid;place-items:center;text-align:center;font-size:20px;line-height:1.45}
+.fc.back{background:var(--soft);font-size:17px}
+.fc small{display:block;color:var(--mut);font-size:13px;margin-bottom:8px}
+.dk{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.score{font-size:clamp(48px,10vw,72px);font-weight:800;line-height:1;color:var(--c)}
+.miss li{margin:6px 0}
+</style>
+
+<script>
+const CH={ls:`ie-wb-ch05-v1`,title:`Inference Engineering · Ch 5 workbook`,h:`Turn research into speed`,p:`An interactive workbook for <i>Inference Engineering</i> by Philip Kiely, covering Chapter 5 (Techniques): quantization, speculative decoding, prefix caching and KV tiers, model parallelism and disaggregated serving. Twelve stations with two hands-on labs.`,next:`Come back to it before you start Chapter 6 (Modalities).`};
+const LINES={0:{n:`Part A`,b:`A`,t:`Quantization and speculation`,c:`var(--blue)`},1:{n:`Part B`,b:`B`,t:`Caching and long context`,c:`var(--green)`},2:{n:`Part C`,b:`C`,t:`Parallelism and disaggregation`,c:`var(--red)`},3:{n:`Capstone`,b:`★`,t:`Put it all together`,c:`var(--amber)`}};
+const L=[
+{id:`t1`,ln:0,title:`Five levers, one balancing act`,ref:`Ch 5 intro · pp. 119–120`,steps:[
+{t:`learn`,h:`From papers to production`,ref:`Ch 5 intro, pp. 119–120`,b:`<p>Inference engineering moves fast: new research ideas often reach production in weeks or months rather than years. Two big principles shape all of Chapter 5:</p><ul><li><b>More constraints enable higher speed</b> — for example, dedicating separate engines strictly to prefill and decode.</li><li><b>More traffic unlocks more techniques</b> — multi-node parallelism, KV-aware routing and dynamic disaggregation only pay off once you run many GPUs and nodes.</li></ul><p>Finding the right setup takes patient iteration (in one Baseten hackathon, an engineer tested 77 configs before doubling TPS on a code-autocomplete model). Techniques also interact:</p><ul><li><b>Symbiotic</b>: quantizing the KV cache relieves a memory bottleneck in disaggregation.</li><li><b>Incompatible</b>: raising batch size eats up the spare compute speculative decoding needs.</li></ul><p>The chapter covers five families: <b>quantization</b>, <b>speculative decoding</b>, <b>caching</b>, <b>model parallelism</b> and <b>disaggregation</b>.</p>`},
+{t:`mcq`,q:`Why do techniques like dynamic disaggregation and KV-aware routing only make sense at higher traffic?`,o:[`They need enough GPUs and volume for the gains to justify their hardware and complexity`,`They only work on small models under 3B parameters`,`They require offline batch processing`,`They turn off batching entirely`],a:0,why:`More traffic gives you vertical scale and horizontal replication, making advanced optimizations economically worthwhile.`},
+{t:`multi`,q:`Which statements describe how optimization techniques interact? Select all that apply.`,o:[`Techniques can be symbiotic, like KV cache quantization helping disaggregation`,`Techniques can conflict, like large batch sizes hurting speculative decoding`,`Turning on every technique at once always gives the best speed`,`Tuning often takes repeated, methodical experimentation`],a:[0,1,3],why:`The goal is a balanced combination that delivers more than the sum of its parts, not flipping every switch blindly.`},
+{t:`match`,q:`Match each Chapter 5 technique to its core idea.`,pairs:[[`Quantization`,`Use lower-precision number formats to save memory and speed math`],[`Speculative decoding`,`Generate multiple tokens per forward pass using spare decode compute`],[`Prefix caching`,`Reuse previously computed KV cache across requests`],[`Model parallelism`,`Split one model across multiple GPUs or nodes`],[`Disaggregation`,`Separate prefill and decode onto specialized engines`]],why:`Every technique targets a different bottleneck—and only quantization risks changing output quality.`}
+]},
+{id:`t2`,ln:0,title:`Quantization and number formats`,ref:`§5.1–5.1.1 · pp. 120–125`,steps:[
+{t:`learn`,h:`Why lower precision speeds both phases`,ref:`§5.1, pp. 120–121`,b:`<p>Post-training quantization converts weights (and sometimes activations or KV cache) from their native training format (usually BF16 or FP16) to fewer bits. Halving precision helps both phases:</p><ul><li><b>Prefill (compute-bound)</b>: runs on lower-precision Tensor Cores with ~2× the FLOPS.</li><li><b>Decode (memory-bound)</b>: loads half as many bytes per value, effectively doubling bandwidth.</li></ul><p>Because quantization adds overhead, halving from 16 to 8 bits rarely doubles speed. In practice, dropping one precision level yields about <b>30–50% better performance</b> for LLMs.</p><p>The catch is <b>precision errors that compound</b> across layers and tokens—just like rounding π to 3.14 vs. 3 gives bigger drift when squared and cubed (3³ = 27 vs. 31.01).</p>`},
+{t:`learn`,h:`Floating point, dynamic range and granularity`,ref:`§5.1.1, pp. 121–125`,b:`<p>A number format has a <b>precision</b> (bits), <b>type</b> (integer vs. float) and <b>scale factor</b> (maps low-precision values back to high precision). Two properties determine quality:</p><ul><li><b>Dynamic range</b>: gap between the smallest and largest representable values. Floating-point formats (sign + <b>exponent</b> + mantissa, e.g. FP8 E4M3 has 4 exponent and 3 mantissa bits) handle outliers far better than integers.</li><li><b>Granularity</b>: how many values share one scale factor — <b>tensor-level</b> (whole tensor), <b>channel-level</b> (per feature vector), or <b>block-level</b> (blocks of N values). Finer granularity preserves outliers better at the cost of storing and applying more scales.</li></ul><table><tr><th>Format</th><th>Block size / notes</th><th>First arch</th></tr><tr><td><b>FP8</b></td><td>8-bit float; production sweet spot</td><td>Hopper (2022)</td></tr><tr><td><b>MXFP8 / MXFP4</b></td><td>Microscaling: block of 32 values</td><td>Blackwell (2024)</td></tr><tr><td><b>NVFP4</b></td><td>Proprietary: block of 16 + FP32 global scale</td><td>Blackwell (2024)</td></tr><tr><td><b>INT8 / INT4</b></td><td>No exponent; low dynamic range</td><td>Pascal / Turing</td></tr></table><p>For local inference, <b>GGUF</b> mixes precisions with dynamic quantization (e.g. Unsloth's 1.58-bit average). In quality-sensitive production serving, stick to floating-point formats—<b>FP8 / MXFP8</b> is the flexible sweet spot.</p>`},
+{t:`lab`,kind:`quant`,h:`Lab: quantization explorer`,q:`Change the model size, precision format and whether you quantize the KV cache. See the VRAM drop, expected speedup range and quality-risk notes from §5.1.`},
+{t:`match`,q:`Match each term to its meaning.`,pairs:[[`Dynamic range`,`Spread between the lowest and highest representable values`],[`Granularity`,`Number of values sharing a single scale factor`],[`MXFP4 / MXFP8`,`Microscaling with one scale factor per 32 values`],[`NVFP4`,`Block size 16 plus a secondary 32-bit global scale factor`],[`GGUF`,`Popular binary format for heavily quantized local models`]],why:`Finer granularity helps preserve outliers when dropping to 4-bit formats like NVFP4.`},
+{t:`num`,q:`How many distinct values can an 8-bit format represent (2⁸)?`,a:256,tol:0,unit:`values`,why:`8 bits give 2⁸ = 256 values, compared to 65,536 for 16 bits.`},
+{t:`mcq`,q:`Why are floating-point formats preferred over integer formats in quality-sensitive production inference?`,o:[`Their exponent gives higher dynamic range, preserving important outlier values`,`They always take half as many bits as integers`,`They never need scale factors`,`Integers cannot run on GPUs`],a:0,why:`Outliers matter a lot during inference, and floating-point exponents represent very large and very small values far better than fixed integers.`},
+{t:`sort`,q:`Is each quantization detail from production datacenter serving or mostly local/edge inference?`,bk:[`Production`,`Local / edge`],items:[[`FP8 / MXFP8 floating point`,0],[`NVFP4 on Blackwell Tensor Cores`,0],[`GGUF binary files`,1],[`Dynamic 1.58-bit mixed integer quants`,1]],why:`Production quality-sensitive serving sticks with floating-point formats; aggressive mixed-integer quants shine on consumer hardware.`},
+{t:`mcq`,q:`When you drop an LLM down one precision level (e.g., FP16 to FP8), what real-world speedup does Chapter 5 say to expect?`,o:[`Roughly 30–50% faster, because quantization adds overhead`,`An exact 2× speedup every time`,`10× faster`,`No speedup at all`],a:0,why:`Halving precision doubles peak FLOPS and effective bandwidth, but scale handling and conversion overhead eat into the theoretical 2×.`}
+]},
+{id:`t3`,ln:0,title:`Approaches and quality checks`,ref:`§5.1.2–5.1.3 · pp. 125–129`,steps:[
+{t:`learn`,h:`QAT, PTQ and component sensitivity`,ref:`§5.1.2, pp. 125–127`,b:`<p>Larger models tolerate quantization better because each parameter matters less individually. Quantization happens in two ways:</p><ul><li><b>Quantization-aware training (QAT)</b>: trains weights and scale factors together so the model converges for low precision (e.g. GPT-OSS in MXFP4, Kimi K2 Thinking in INT4).</li><li><b>Post-training quantization (PTQ)</b>: converts finished weights using calibration. Tools like <b>NVIDIA TensorRT Model Optimizer (ModelOpt)</b> export checkpoints compatible with vLLM, SGLang and TensorRT-LLM.</li></ul><p>When doing PTQ, not every part of the model tolerates low precision equally. From <b>least to most sensitive</b>:</p><ol><li><b>Weights</b> (linear layers — least sensitive; input/output layers are sometimes kept higher)</li><li><b>Activations</b> (somewhat sensitive; tiny activation functions themselves are rarely quantized)</li><li><b>KV cache</b> (moderately sensitive; errors affect future tokens, though quantizing it boosts caching &amp; disaggregation)</li><li><b>Attention</b> (highly sensitive, especially softmax — almost always left at higher precision)</li></ol>`},
+{t:`order`,q:`Order these model components from least sensitive (top) to most sensitive (bottom) to quantization.`,items:[`Weights (linear layers)`,`Activations`,`KV cache`,`Attention (e.g. softmax)`]},
+{t:`sort`,q:`QAT (during training) or PTQ (after training)?`,bk:[`QAT`,`PTQ`],items:[[`GPT-OSS released in MXFP4`,0],[`Calibrating finished open weights with ModelOpt`,1],[`Optimizing weights and scales together while training`,0],[`What inference engineers can run on downloaded checkpoints`,1]],why:`Inference engineers working with open checkpoints only have access to finished weights, so they use PTQ.`},
+{t:`learn`,h:`Proving zero perceptible quality loss`,ref:`§5.1.3, pp. 128–129`,b:`<p>The production bar for quantization is <b>zero perceptible quality loss</b> compared with the original precision (within run-to-run noise). Check quality three ways:</p><ul><li><b>Perplexity</b>: measures how "surprised" the model is by expected token sequences (no generation needed). Look for minimal increase.</li><li><b>Intelligence benchmarks</b>: standard suites like MMLU or SWE-bench. Look for minimal drop.</li><li><b>Custom evals</b>: product-specific evaluations matching real user traffic.</li></ul><p>Remember quantization is a spectrum (e.g. FP8 instead of FP4, or weights-only). And if a sensitive domain can't risk any quality change, every other technique in Chapter 5 is <b>lossless</b>.</p>`},
+{t:`match`,q:`Match each quality check to what it measures.`,pairs:[[`Perplexity`,`How surprised the model is by known token sequences`],[`Intelligence benchmarks`,`General capability on suites like MMLU or SWE-bench`],[`Custom evals`,`Real product-specific quality against your use case`]],why:`Running all three apples-to-apples against the original weights gives the fullest picture.`},
+{t:`mcq`,q:`Why are attention layers (and functions like softmax) the riskiest part to quantize?`,o:[`Errors compound across every subsequent token over thousands of positions, and softmax is sensitive to dynamic range`,`Attention layers hold zero parameters`,`Softmax only runs on the CPU`,`Attention only affects image models`],a:0,why:`Because each attention step builds on previous steps, small precision errors accumulate fast across long sequences.`},
+{t:`mcq`,q:`If your compliance-heavy product cannot risk even tiny quality changes, which Chapter 5 techniques remain available?`,o:[`All the others—speculation, caching, parallelism and disaggregation are lossless`,`None of them—every optimization reduces quality`,`Only quantization`,`Only FP4 attention quantization`],a:0,why:`Quantization is the only lossy optimization technique in Chapter 5.`}
+]},
+{id:`t4`,ln:0,title:`Speculative decoding basics`,ref:`§5.2 · pp. 129–131`,steps:[
+{t:`learn`,h:`Turning spare decode compute into extra tokens`,ref:`§5.2, pp. 129–131`,b:`<p>At low to moderate batch sizes, decode is <b>memory-bandwidth bound</b>—compute sits idle while weights stream from VRAM. <b>Speculative decoding</b> spends that spare compute to propose and verify multiple tokens in one forward pass.</p><p>It only improves <b>TPS / ITL</b>, <i>not</i> TTFT, and follows three steps:</p><ol><li>The speculator proposes one or more <b>draft tokens</b>.</li><li>The <b>target model</b> validates them in parallel (checking a finished sudoku is far faster than solving one).</li><li>The target accepts the valid prefix of drafts and emits <b>one bonus token</b> itself—producing <b>N + 1 tokens</b> per forward pass when N drafts are accepted.</li></ol><p>Speedup depends on three factors: <b>draft token cost</b>, <b>draft sequence length</b>, and <b>token acceptance rate</b>. Because one rejected token discards every draft token after it, aim for short, high-probability sequences. Higher <b>temperature</b> lowers acceptance rate, and at <b>high batch sizes</b> compute is saturated so speculation must be dynamically disabled.</p>`},
+{t:`lab`,kind:`spec`,h:`Lab: speculative decoding speedup`,q:`Tune draft length, acceptance rate and overhead—then switch between low and high batch regimes. Notice how one rejected token stops the whole sequence.`},
+{t:`order`,q:`Put the three steps of a speculative decoding iteration in order.`,items:[`Speculator generates draft tokens`,`Target model validates the draft tokens in parallel`,`Target accepts valid prefix and generates one extra token`]},
+{t:`num`,q:`If the speculator proposes 5 draft tokens and the target model accepts the first 3 before rejecting the 4th, how many total tokens are produced in that forward pass?`,a:4,tol:0,unit:`tokens`,why:`N + 1 = 3 accepted draft tokens + 1 token generated by the target model = 4 tokens.`},
+{t:`mcq`,q:`Which metric does speculative decoding improve?`,o:[`Decode throughput / latency (TPS and ITL), not TTFT`,`TTFT only`,`Model weight VRAM size`,`Network latency between client and server`],a:0,why:`Speculation accelerates the autoregressive decode loop by emitting multiple tokens per weight read.`},
+{t:`multi`,q:`What reduces the effectiveness of speculative decoding? Select all that apply.`,o:[`High sampling temperature`,`High batch sizes that saturate GPU compute`,`Long draft sequences where a single rejection discards the rest`,`Low draft token cost`],a:[0,1,2],why:`Low draft token cost helps speculation. High temperature, saturated compute and overly long drafts hurt it.`}
+]},
+{id:`t5`,ln:0,title:`Speculation algorithms`,ref:`§5.2.1–5.2.4 · pp. 131–136`,steps:[
+{t:`learn`,h:`Four ways to propose draft tokens`,ref:`§5.2.1–5.2.4, pp. 131–136`,b:`<table><tr><th>Algorithm</th><th>How it drafts</th><th>Best for / tradeoff</th></tr><tr><td><b>Draft-target</b></td><td>Separate small model (≥10× smaller, same family/tokenizer)</td><td>Quick setup with no training; highest overhead (extra weights, KV, CPU orchestration)</td></tr><tr><td><b>Medusa</b></td><td>2–4 extra decoder heads grafted via fine-tuning</td><td>Avoids separate draft model, but limited draft count &amp; acceptance; rarely used today</td></tr><tr><td><b>EAGLE</b></td><td>Purpose-built &lt;1B draft model trained on 3 hidden states (early, middle, late)</td><td>Up to ~8 drafts with high acceptance; attaches to target module to skip CPU round trips. Go-to general choice</td></tr><tr><td><b>N-gram speculation</b></td><td>No draft model — dictionary of prefixes → suffixes from prefill</td><td>10+ token drafts; crushes EAGLE on code completion/revision where output mirrors input</td></tr><tr><td><b>Lookahead Decoding</b></td><td>Generates n-grams dynamically during inference</td><td>More general than input-based n-grams, but needs extra compute</td></tr></table>`},
+{t:`match`,q:`Match each speculation algorithm to its defining mechanism.`,pairs:[[`Draft-target`,`Separate small model (≥10× smaller) from the same family`],[`Medusa`,`2–4 extra decoder heads grafted onto the target model`],[`EAGLE`,`Small draft model trained on early, middle and late hidden states`],[`N-gram speculation`,`No draft model; uses a prefix→suffix dictionary built during prefill`],[`Lookahead Decoding`,`Generates n-grams on the fly during inference`]],why:`Each method trades setup/training effort against draft cost and acceptance rate.`},
+{t:`sort`,q:`Does each algorithm require a separate trained speculator or extra fine-tuned heads?`,bk:[`Needs training / extra model`,`No draft model`],items:[[`Draft-target`,0],[`Medusa`,0],[`EAGLE`,0],[`N-gram speculation`,1],[`Lookahead Decoding`,1]],why:`N-gram speculation and Lookahead Decoding work purely by matching/generating token patterns with no draft weights.`},
+{t:`mcq`,q:`What makes EAGLE outperform an off-the-shelf 0.5B draft model?`,o:[`It is purpose-built to consume the target's hidden states and runs inside the same module`,`It uses 100× more parameters than the target`,`It skips target-model verification completely`,`It only works for image generation`],a:0,why:`Using early, middle and late hidden states gives EAGLE rich context, and attaching it to the target removes extra CPU round trips.`},
+{t:`mcq`,q:`You're serving code completion where generated lines closely repeat existing code in the prompt. Which speculation method often beats EAGLE?`,o:[`N-gram speculation`,`Medusa`,`A larger target model with no speculation`,`High-temperature sampling`],a:0,why:`Code completion is repetitive and mirrors input context, letting n-gram speculation accept 10+ token drafts.`},
+{t:`mcq`,q:`In draft-target speculation, what is the book's rule of thumb for the draft model's size?`,o:[`At least 10× smaller by parameter count than the target model`,`The exact same size as the target model`,`2× larger than the target model`,`Always exactly 1B parameters`],a:0,why:`If the draft model isn't much smaller, drafting costs eat away the speedup.`}
+]},
+{id:`t6`,ln:1,title:`Prefix caching and KV reuse`,ref:`§5.3–5.3.1 · pp. 136–138`,steps:[
+{t:`learn`,h:`Skip prefill on shared prompt prefixes`,ref:`§5.3–5.3.1, pp. 136–138`,b:`<p>Every engine caches KV tensors <b>within</b> a single request. <b>Prefix caching</b> goes further: it reuses KV cache <b>across</b> requests that start with the exact same tokens, skipping prefill on the shared prefix to cut TTFT and cost.</p><p>It pays off hugely for:</p><ul><li><b>Complex system prompts</b> (agents, RAG scaffolds, tool definitions)</li><li><b>Code completion</b> (large shared repo context)</li><li><b>Documents &amp; retrieval</b> (repeated source docs ahead of user questions)</li><li><b>Multi-turn chat</b> (every turn repeats the previous history)</li></ul><p>The catch: because LLMs are autoregressive, a prefix match <b>stops at the first differing token</b>. Even if tokens 2–100 are identical, a unique first token forces recomputation of everything after it. Put <b>static content first</b> and <b>novel tokens last</b>. For non-prefix reuse in the middle of prompts, research tools like <b>CacheBlend</b> and <b>LMCache</b> adjust positions and selectively recompute KV entries.</p>`},
+{t:`mcq`,q:`Prompt A is [U, X, Y, Z] and Prompt B is [V, X, Y, Z] (only the first token differs). How many tokens can standard prefix caching reuse for Prompt B?`,o:[`0 tokens — the cache match stops at the first differing token`,`3 tokens (X, Y, Z)`,`4 tokens`,`1 token`],a:0,why:`Each token depends on every earlier token in an autoregressive model, so a unique first token invalidates the entire tail.`},
+{t:`num`,q:`Prompt A has 50 tokens [a1..a50]. Prompt B shares the first 35 tokens with Prompt A, differs at token 36, and matches tokens 37–50. How many tokens hit the prefix cache for Prompt B?`,a:35,tol:0,unit:`tokens`,why:`Prefix caching stops at the first non-repeated token (position 36), so tokens 37–50 cannot be reused from the prefix cache.`},
+{t:`sort`,q:`To maximize prefix cache hits, put each prompt piece early (start) or late (end)?`,bk:[`Early (static)`,`Late (novel)`],items:[[`Long system prompt and tool schemas`,0],[`Shared repository files`,0],[`User's unique timestamp or request ID`,1],[`Latest user question`,1]],why:`Putting a timestamp or user ID at the start of a system prompt destroys prefix caching for every request.`},
+{t:`mcq`,q:`Why do API providers charge less for "cache hit" input tokens?`,o:[`Reusing stored KV cache skips expensive prefill compute on those tokens`,`Cached tokens are stored at 1-bit precision automatically`,`Cache hits skip the decode phase entirely`,`Cache hits run without a GPU`],a:0,why:`Reading an existing KV prefix takes far less compute and time than running prefill again.`}
+]},
+{id:`t7`,ln:1,title:`KV tiers, routing and long context`,ref:`§5.3.2–5.3.4 · pp. 139–141`,steps:[
+{t:`learn`,h:`Four memory tiers (G1–G4) and cache-aware routing`,ref:`§5.3.2–5.3.3, pp. 139–141`,b:`<p>Engines let you control how much free VRAM goes to the KV cache (for example, 80% of remaining VRAM after weights). When VRAM fills, evictions cause cache misses. To hold more KV state, offload down the hierarchy:</p><table><tr><th>Tier</th><th>Memory type</th><th>Speed</th><th>Size</th></tr><tr><td><b>G1</b></td><td>Device memory (GPU VRAM)</td><td>TB/s</td><td>10s–100s GB</td></tr><tr><td><b>G2</b></td><td>Host memory (CPU RAM)</td><td>10s–100s GB/s</td><td>100s GB–TB</td></tr><tr><td><b>G3</b></td><td>Local SSD</td><td>5–10 GB/s</td><td>TBs</td></tr><tr><td><b>G4</b></td><td>Networked SSD</td><td>GB/s</td><td>10s of TBs</td></tr></table><p>Systems like GB200 have fast CPU–GPU links that shine for G2 offloading, and NVIDIA Dynamo's <b>KVBM (KV Block Manager)</b> moves blocks between tiers.</p><p>With multiple replicas, standard load balancing splits traffic by busyness—wasting prefix hits. <b>Cache-aware routing</b> sends repeat conversations or codebase queries to the replica holding their warm KV prefix. A shared G4 store acts as a global backup cache across replicas and autoscaling churn.</p>`},
+{t:`order`,q:`Order the KV cache storage tiers from fastest bandwidth (top) to slowest bandwidth (bottom).`,items:[`G1: Device memory (GPU VRAM)`,`G2: Host memory (CPU RAM)`,`G3: Local SSD`,`G4: Networked SSD`]},
+{t:`num`,q:`A B200 has 180 GB of usable VRAM. Model weights and buffers take 100 GB, and you allocate 80% of the remaining VRAM to the KV cache. How many GB does the KV cache get?`,a:64,tol:0,unit:`GB`,why:`180 − 100 = 80 GB remaining, and 80% of 80 GB = 64 GB.`},
+{t:`learn`,h:`Handling long context`,ref:`§5.3.4, p. 141`,b:`<p>A sequence becomes <b>long context</b> when its KV cache is big enough to strain memory or latency (often starting at 32K, 64K or 128K tokens). Three general techniques help standard attention scale:</p><ul><li><b>FlashAttention</b>: optimized kernels that cut memory reads and writes during attention.</li><li><b>PagedAttention</b>: stores KV cache in fixed-size pages to cut fragmentation and duplication.</li><li><b>Chunked Prefill</b>: breaks huge prompts into chunks interleaved with decode so one long prompt doesn't stall everyone else.</li></ul><p>When a single GPU still isn't enough VRAM for weights + KV cache, you move to <b>model parallelism</b>.</p>`},
+{t:`match`,q:`Match each long-context optimization to what it does.`,pairs:[[`FlashAttention`,`Optimized attention kernels that reduce memory reads and writes`],[`PagedAttention`,`Stores KV cache in fixed-size pages to avoid fragmentation`],[`Chunked Prefill`,`Splits long prompts into chunks scheduled alongside decode`],[`KVBM (Dynamo)`,`Moves KV cache blocks across G1–G4 memory tiers`]],why:`Always benchmark with genuinely long prompts—don't let short prompts hide KV pressure.`},
+{t:`mcq`,q:`You run 4 identical replicas with prefix caching enabled, but users still see low cache-hit rates on multi-turn chats. What's the most likely fix?`,o:[`Switch from plain load balancing to cache-aware routing so repeat prefixes hit the same replica`,`Disable prefix caching`,`Lower the KV cache VRAM allocation to 10%`,`Move everything to G4 only`],a:0,why:`If turns land on random replicas, each replica misses the prefix computed by the others.`},
+{t:`sort`,q:`G1 (VRAM) or G2 (CPU RAM)?`,bk:[`G1 (VRAM)`,`G2 (CPU RAM)`],items:[[`TB/s bandwidth, smallest capacity`,0],[`10s–100s GB/s, 100s GB to TB capacity`,1],[`Hottest, most frequently used KV blocks`,0],[`Offloaded blocks waiting to be reused`,1]],why:`Keep hot blocks in the fastest tier and offload colder blocks to larger, slower tiers.`}
+]},
+{id:`t8`,ln:2,title:`Model parallelism: PP, TP and EP`,ref:`§5.4–5.4.2 · pp. 142–146`,steps:[
+{t:`learn`,h:`Three ways to split a model across GPUs`,ref:`§5.4–5.4.2, pp. 142–146`,b:`<p>Frontier models don't fit on one GPU (in FP8, 1B params ≈ 1 GB; DeepSeek-V3.1 at 671B takes ~671 GB just for weights—so 4× B200s leave almost no KV room, and you need <b>8× B200</b> for real traffic). <b>Topology-aware parallelism</b> designs splits around interconnect speeds.</p><table><tr><th>Method</th><th>How it splits</th><th>Best for / drawback</th></tr><tr><td><b>Pipeline Parallelism (PP)</b></td><td>Splits <i>layers</i> across GPUs</td><td>Multi-node only; poor latency &amp; utilization from sequential stages</td></tr><tr><td><b>Tensor Parallelism (TP)</b></td><td>Splits <i>tensors inside each layer</i> across GPUs</td><td><b>Default</b> for low-latency single-node inference (dense &amp; MoE); needs all-reduce every layer</td></tr><tr><td><b>Expert Parallelism (EP)</b></td><td>Places whole <i>experts</i> on separate GPUs</td><td>Higher throughput for MoE models; lower communication than TP (router is replicated)</td></tr></table><p>Many MoE deployments combine both: <b>TP for attention</b> and <b>EP for the sparse MoE layers</b>.</p>`},
+{t:`match`,q:`Match each parallelism method to how it divides the model.`,pairs:[[`Pipeline Parallelism (PP)`,`Different layers sit on different GPUs`],[`Tensor Parallelism (TP)`,`Tensors inside each layer are split across GPUs`],[`Expert Parallelism (EP)`,`Entire MoE experts live on separate GPUs`]],why:`TP is the default inside an NVLink node; EP shines for MoE throughput; PP is mainly for spanning nodes.`},
+{t:`num`,q:`An MoE model has 128 experts served with EP8 across 8 GPUs. How many full experts does each GPU host?`,a:16,tol:0,unit:`experts`,why:`128 ÷ 8 = 16 complete experts per GPU, with the small router replicated on each GPU.`},
+{t:`sort`,q:`Better for lower per-user latency (TP) or higher system throughput on MoEs (EP)?`,bk:[`Tensor Parallelism`,`Expert Parallelism`],items:[[`All-reduce after every layer inside an NVLink node`,0],[`Replicates the router and routes tokens to full experts`,1],[`Default starting point for dense models like Llama 405B`,0],[`Scales more cleanly across lower-bandwidth links`,1]],why:`TP cuts each user's forward-pass time via shared VRAM bandwidth; EP keeps communication lower to serve more tokens overall.`},
+{t:`mcq`,q:`Why can't 4× B200 GPUs (720 GB total VRAM) serve a 671B model in FP8 for real production traffic?`,o:[`Weights alone use ~671 GB, leaving far too little headroom for KV caches under real sequence lengths and batches`,`B200 GPUs cannot run FP8`,`4 GPUs cannot form an NVLink group`,`FP8 takes 2 bytes per parameter`],a:0,why:`Always size for weights + KV cache headroom, then round up to the next standard instance size (here 8× B200).`},
+{t:`mcq`,q:`In a hybrid MoE deployment combining TP and EP, which part typically uses TP and which uses EP?`,o:[`TP for attention layers, EP for sparse MoE expert layers`,`EP for attention, TP for the router only`,`PP for attention, TP for embeddings`,`TP is never combined with EP`],a:0,why:`Mixing TP and EP lets you capture low-latency attention alongside high-throughput expert execution.`}
+]},
+{id:`t9`,ln:2,title:`Multi-node inference`,ref:`§5.4.3 · pp. 146–148`,steps:[
+{t:`learn`,h:`Crossing the InfiniBand cliff`,ref:`§5.4.3, pp. 146–148`,b:`<p>If a model, precision or multi-million-token context outgrows 8 GPUs, you span multiple nodes over <b>InfiniBand</b>. Because InfiniBand is much slower than intra-node NVLink, two new challenges appear: reliable multi-node infrastructure and avoiding cross-node bottlenecks.</p><p>Plain Tensor Parallelism communicates too often to run well across nodes. Instead, Chapter 5 gives two patterns:</p><ul><li><b>Dense models</b>: TP inside each node + PP between nodes (e.g. <b>TP8PP2</b> across 16 GPUs).</li><li><b>MoE models</b>: <b>TP8PP2</b> for lower per-user latency, or <b>EP16</b> for higher overall system throughput.</li></ul><p>If your model actually <i>fits</i> on one node, skip multi-node parallelism—use extra nodes for <b>horizontal replicas</b> or <b>disaggregated serving</b> instead.</p>`},
+{t:`sort`,q:`Good fit across InfiniBand nodes, or keep inside a single NVLink node?`,bk:[`Multi-node friendly`,`Single-node only`],items:[[`TP8PP2 (TP in node, PP across nodes)`,0],[`EP16 for large MoEs`,0],[`TP16 across two standard nodes`,1]],why:`TP's per-layer all-reduce saturates slower node-to-node links.`},
+{t:`mcq`,q:`For a large MoE model across two 8-GPU nodes (16 GPUs), how do TP8PP2 and EP16 compare?`,o:[`TP8PP2 usually gives lower latency per user; EP16 gives higher overall system throughput`,`EP16 always gives lower latency per user`,`They perform identically on every workload`,`Neither works over InfiniBand`],a:0,why:`Pick the layout that matches whether you are optimizing single-user speed or cost-efficient aggregate throughput.`},
+{t:`mcq`,q:`Your 70B model fits comfortably with plenty of KV room on one 8-GPU node, and you just got a second node. What's usually the best use of the second node?`,o:[`Run it as a second horizontal replica (or use disaggregation if traffic warrants)`,`Force TP16 across both nodes`,`Leave it idle until you get 10 nodes`,`Switch to PP16`],a:0,why:`Don't pay cross-node communication costs unless the model or KV cache truly requires more than one node.`},
+{t:`multi`,q:`What are the two main new challenges of multi-node inference? Select all that apply.`,o:[`Reliably provisioning interconnected GPU nodes across clouds`,`Communicating efficiently over InfiniBand vs. much faster NVLink`,`Finding GPUs with CUDA cores`,`Running without a network card`],a:[0,1],why:`Both infrastructure reliability and topology-aware parallelism get harder past one node.`}
+]},
+{id:`t10`,ln:2,title:`Disaggregation and Dynamo xPyD`,ref:`§5.5–5.5.3 · pp. 148–151`,steps:[
+{t:`learn`,h:`Separating prefill and decode`,ref:`§5.5–5.5.1, pp. 148–149`,b:`<p>When prefill (compute-bound, sets TTFT) and decode (memory-bound, sets TPS) share a node under heavy load, they interfere with each other. <b>Disaggregation</b> puts them on separate engines so each can be tuned independently (for example, lower TP on prefill, higher TP on decode).</p><ol><li>The <b>prefill engine</b> processes the prompt, builds the KV cache and emits the first token.</li><li>It transfers the <b>KV cache</b> over the interconnect to the decode engine.</li><li>The <b>decode engine</b> generates all remaining tokens.</li></ol><p>In <b>conditional disaggregation</b> (better for real traffic), requests land on the decode engine first. Short or cached requests run locally; long uncached prompts get routed to a prefill engine.</p>`},
+{t:`learn`,h:`When to use it, and dynamic xPyD with Dynamo`,ref:`§5.5.2–5.5.3, pp. 149–151`,b:`<p>Only reach for disaggregation when <b>all three</b> hold:</p><ul><li><b>High volume</b>: roughly 100M–1B+ tokens per day.</li><li><b>Large model</b>: at least ~100B parameters.</li><li><b>Prefill-heavy traffic</b>: long, varied input sequences (e.g. a frontier LLM inside a code editor).</li></ul><p><b>NVIDIA Dynamo</b> supports <b>dynamic disaggregation</b> with a prefill queue, conditional routing thresholds, <b>NIXL-based KV transfers</b> (including layout-transposing kernels when prefill and decode use different TP), and runtime-adjustable <b>xPyD</b> ratios (e.g. <b>5P3D</b> = 5 prefill engines, 3 decode engines). Watch the two new bottlenecks: <b>prefill queue growth</b> and <b>decode KV cache exhaustion</b> (fix with KV quantization + offloading).</p>`},
+{t:`order`,q:`Order the three steps of a disaggregated request.`,items:[`Prefill engine processes prompt and generates KV cache + first token`,`KV cache transfers over interconnect to decode engine`,`Decode engine computes all subsequent tokens`]},
+{t:`multi`,q:`Which three conditions justify disaggregated serving? Select all that apply.`,o:[`High traffic (~100M–1B+ tokens/day)`,`Large model (≥100B parameters)`,`Prefill-heavy traffic with long input sequences`,`Small 3B model serving 50 requests/hour`],a:[0,1,2],why:`Without scale, model size and long prefills, extra hardware for disaggregation wastes money.`},
+{t:`match`,q:`Match each Dynamo disaggregation concept to its role.`,pairs:[[`Conditional disaggregation`,`Runs short/cached prompts on decode; offloads long ones to prefill`],[`NIXL transfer + transpose`,`Moves KV cache and adapts layouts across different TP configs`],[`5P3D`,`5 prefill engines paired with 3 decode engines`],[`Prefill queue`,`Holds waiting prompts when prefill engines saturate`]],why:`Dynamic xPyD lets operators shift GPUs between prefill and decode as traffic patterns change.`},
+{t:`mcq`,q:`Why might a prefill engine use lower Tensor Parallelism (TP) than the decode engine it feeds?`,o:[`Prefill is compute-bound, while decode needs more aggregated memory bandwidth and VRAM for KV caches`,`Prefill cannot run on more than one GPU`,`Decode doesn't use VRAM`,`TP slows down decode`],a:0,why:`Separating the two phases lets each engine pick the exact parallelism and settings suited to its bottleneck.`},
+{t:`mcq`,q:`In a disaggregated deployment under sudden load, what are the two main new bottlenecks to watch?`,o:[`Prefill queue size and decode-engine KV cache exhaustion`,`Disk space and browser cookies`,`CPU clock boost and fan speed`,`Tokenizer vocabulary size`],a:0,why:`Control prefill queues via local-prefill thresholds/xPyD scaling, and expand decode KV room via quantization and offloading.`}
+]},
+{id:`t11`,ln:3,title:`Capstone: tune a frontier LLM`,ref:`Uses all of Ch 5`,steps:[
+{t:`learn`,h:`The brief`,ref:`Practice scenario. The services are made up; the tradeoffs are the book's.`,b:`<p>You're tuning four real-world deployments:</p><ul><li><b>A</b>: a code-completion model where outputs repeat input code lines, running at low batch size.</li><li><b>B</b>: a 400B+ frontier LLM in a code editor processing 500M tokens/day of long, varied prompts.</li><li><b>C</b>: a multi-turn customer support chatbot with a 4,000-token static system prompt across 4 replicas.</li><li><b>D</b>: a compliance-critical medical QA model where zero output-quality risk is allowed.</li></ul><p>Pick the right combination of Chapter 5 techniques for each.</p>`},
+{t:`match`,q:`Match each deployment to the best primary technique.`,pairs:[[`A: code completion, low batch`,`N-gram speculation (long input-matched drafts)`],[`B: 400B+ model, 500M tok/day long prefill`,`Disaggregated serving (Dynamo xPyD)`],[`C: 4K static system prompt, 4 replicas`,`Prefix caching + cache-aware routing`],[`D: zero quality-risk medical QA`,`Skip quantization; use lossless techniques only`]],why:`Every optimization should match the workload's actual bottleneck, traffic scale and quality bar.`},
+{t:`num`,q:`A 400B model runs with FP8 weights (1 byte/param) on 8× B200s (180 GB usable each = 1,440 GB total). After subtracting 400 GB for weights, you allocate 80% of the remaining VRAM to the KV cache. How many GB go to the KV cache?`,a:832,tol:0,unit:`GB`,why:`1,440 − 400 = 1,040 GB remaining. 80% of 1,040 = 832 GB for KV caches.`},
+{t:`mcq`,q:`Deployment C gets higher latency even though its 4K system prompt is identical across requests. Someone added a unique timestamp at token #1. What happens?`,o:[`Prefix cache hit rate drops to 0% until the timestamp moves to the end of the prompt`,`It only wastes 1 token of compute`,`It speeds up attention`,`Nothing changes`],a:0,why:`Prefix matches stop at the very first differing token—always put novel tokens as late as possible.`},
+{t:`mcq`,q:`On Deployment B (disaggregated 400B+), decode engines start running out of KV cache under peak load. Which symbiotic technique from earlier in Chapter 5 helps most directly?`,o:[`Quantizing the KV cache (e.g. to FP8/MXFP8) and/or offloading cold blocks to G2/G3`,`Turning off prefix caching`,`Adding larger draft models to decode`,`Switching from NVLink to Ethernet`],a:0,why:`Remember the chapter intro: KV quantization shrinks cache footprint and speeds transfer, directly relieving disaggregation bottlenecks.`},
+{t:`open`,q:`A colleague suggests turning on both maximum batch size and aggressive EAGLE speculation on the same engine to "maximize both TPS and throughput." In 2–3 sentences, explain the conflict.`,model:`<p>Example: "Speculative decoding relies on spare compute cycles during low-batch, memory-bound decode. At maximum batch size, the GPU's compute is already saturated, so drafting and verifying tokens steals cycles and hurts performance instead of helping. Production engines dynamically disable speculation once batch size crosses a threshold, so you have to choose or balance between per-user latency and peak throughput."</p>`}
+]},
+{id:`t12`,ln:3,title:`Review deck`,ref:`Flashcards for Ch 5`,steps:[
+{t:`cards`,h:`Flashcards`,cards:[[`Two Chapter 5 principles`,`More constraints enable higher speed. More traffic unlocks more techniques.`],[`Quantization speedup rule`,`Dropping one precision level (e.g. 16→8 bit) typically yields 30–50% faster LLM performance, not 2×.`],[`Dynamic range`,`Gap between smallest and largest values a format represents. Float exponents handle outliers better than ints.`],[`Granularity`,`How many values share one scale factor: tensor, channel, or block level.`],[`MXFP8 / MXFP4 vs NVFP4`,`MX formats: block size 32. NVFP4: block size 16 + secondary FP32 global scale factor.`],[`GGUF`,`Popular binary format for heavily quantized local/edge models (dynamic mixed-precision quants).`],[`QAT vs PTQ`,`QAT trains weights+scales together. PTQ calibrates finished weights (e.g. via NVIDIA ModelOpt).`],[`Quantization sensitivity`,`Least→most sensitive: weights → activations → KV cache → attention (softmax).`],[`3 quality checks`,`Perplexity, intelligence benchmarks (MMLU/SWE-bench), and product-specific custom evals.`],[`Lossy vs lossless`,`Quantization is the only lossy technique in Ch 5; speculation, caching, parallelism and disaggregation are lossless.`],[`Speculative decoding`,`Uses spare low-batch decode compute to validate draft tokens; emits N+1 tokens/pass. Helps TPS/ITL, not TTFT.`],[`3 speculation factors`,`Draft token cost, draft sequence length, and token acceptance rate (one reject drops the rest).`],[`Draft-target rule`,`Draft model should be ≥10× smaller than target; highest overhead, easiest no-training setup.`],[`Medusa vs EAGLE`,`Medusa grafts 2–4 heads (rare today). EAGLE trains on early/middle/late hidden states (~8 drafts, go-to).`],[`N-gram vs Lookahead`,`N-gram builds a prefix→suffix dict from prefill (great for code, 10+ tokens). Lookahead generates n-grams on the fly.`],[`Prefix caching rule`,`Matches from token 0 until the FIRST differing token. Put static content first, novel tokens last.`],[`KV tiers (G1–G4)`,`G1 VRAM (TB/s) → G2 CPU RAM (10s–100s GB/s) → G3 local SSD (5–10 GB/s) → G4 networked SSD (GB/s).`],[`KVBM`,`NVIDIA Dynamo's KV Block Manager for moving KV blocks across G1–G4 tiers.`],[`Cache-aware routing`,`Routes requests with matching prefixes to the same replica to preserve G1 prefix cache hits.`],[`Long-context tools`,`FlashAttention (fewer memory trips), PagedAttention (fixed pages), Chunked Prefill (interleave with decode).`],[`TP vs EP vs PP`,`TP splits inside layers (low latency, single node). EP splits experts (MoE throughput). PP splits layers (multi-node).`],[`Multi-node layouts`,`Dense: TP8PP2. MoE: TP8PP2 (lower latency) or EP16 (higher throughput). Avoid TP16 across nodes.`],[`3 disaggregation triggers`,`~100M–1B+ tokens/day, ≥100B parameters, and prefill-heavy long prompts.`],[`Conditional disaggregation`,`Runs short or cached prompts locally on decode; sends only long uncached prompts to prefill.`],[`xPyD (e.g. 5P3D)`,`Ratio of prefill to decode engines in Dynamo; watch prefill queue size & decode KV exhaustion.`]]}
+]}
+];
+</script>
+
+<script>
+{
+const app=document.getElementById('app');
+const LS=CH.ls;
+let S={ans:{},pos:{l:null,s:0},fin:{},at:{},last:null};
+let T={},raf=0;
+const typeName={mcq:`Quick check`,multi:`Select all`,match:`Match`,order:`Put in order`,sort:`Sort`,num:`Calculate`,open:`Think it through`,lab:`Lab`,cards:`Review`};
+const graded=s=>[`mcq`,`multi`,`match`,`order`,`sort`,`num`].includes(s.t);
+const key=(li,si)=>L[li].id+':'+si;
+const stepsOf=li=>[...L[li].steps,{t:`end`}];
+const col=li=>LINES[L[li].ln].c;
+
+function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296}}
+function perm(n,seed){const r=rng(seed),b=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}if(n>1&&b.every((v,i)=>v===i))b.reverse();return b}
+
+function score(li){let g=0,c=0,a=0;L[li].steps.forEach((s,i)=>{if(!graded(s))return;g++;const r=S.ans[key(li,i)];if(r){a++;if(r.ok)c++}});return{g,c,a}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+
+function home(){
+  let tg=0,tc=0,done=0,prev=null;
+  const rows=L.map((l,i)=>{
+    const sc=score(i);tg+=sc.g;tc+=sc.c;if(S.fin[l.id])done++;
+    let h='';
+    if(l.ln!==prev){const ln=LINES[l.ln];h+=`<div class="ln ${i===0?'first':''}" style="--c:${prev==null?ln.c:LINES[prev].c}"><span class="rail"><span class="ix">${ln.b}</span></span><div><h2>${ln.n}: ${ln.t}</h2></div><span></span></div>`;prev=l.ln}
+    const fin=S.fin[l.id];
+    const badge=sc.g?(sc.a?`<span class="sc ${sc.c===sc.g?'full':''}">${sc.c}/${sc.g}</span>`:`<span class="sc">${sc.g} Qs</span>`):`<span class="sc">${fin?'Done':'Cards'}</span>`;
+    h+=`<button class="st ${i===L.length-1?'last':''}" style="--c:${col(i)}" data-act="go" data-i="${i}"><span class="rail"><i class="dot ${fin?'done':''}"></i></span><span class="tx"><b>${l.title}</b><small>${l.ref}</small></span>${badge}</button>`;
+    return h}).join('');
+  const lt=S.last!=null&&L[S.last]?L[S.last]:null;const hub=/github\.io$/.test(location.hostname)?`<a class="hub" href="../">← All chapters</a>`:'';
+  app.innerHTML=`<header class="top"><div class="wrap">${hub}<h1>${CH.h}</h1><p>${CH.p}</p><div class="row"><button class="big" data-act="go" data-i="${lt?S.last:0}">${lt?'Continue: '+lt.title:'Start at station 1'} →</button><span class="stat"><b>${done}/${L.length}</b>stations</span><span class="stat"><b>${tc}/${tg}</b>correct</span></div></div></header><main class="map wrap">${rows}<p class="note">Your progress is saved in this browser on this device. The summaries and exercises are original study material based on the book, with page references for further reading.</p></main>`;
+}
+
+function lesson(){
+  const li=S.pos.l,st=stepsOf(li),si=Math.min(S.pos.s,st.length-1),s=st[si],k=key(li,si),r=S.ans[k];
+  if(T._k!==k){T=r?JSON.parse(JSON.stringify(r.v)):{};T._k=k}
+  S.at[L[li].id]=si;S.last=li;
+  if(s.t===`end`)S.fin[L[li].id]=1;
+  const prog=st.map((x,i)=>{const rr=S.ans[key(li,i)];let c=graded(x)?(rr?(rr.ok?'ok':'bad'):''):(i<si||S.fin[L[li].id]?'seen':'');return`<i class="${c} ${i===si?'cur':''}"></i>`}).join('');
+  const lk=!!r;
+  let body=R[s.t](s,k,lk,li);
+  if(graded(s)&&r)body+=fb(s,r.ok);
+  let pri;
+  if(s.t===`end`)pri=li<L.length-1?`<button class="btn pri" data-act="nextl">Next station →</button>`:`<button class="btn pri" data-act="map">Back to map</button>`;
+  else if(graded(s)&&!r)pri=`<button class="btn pri" data-act="check" ${ready(s)?'':'disabled'}>Check</button>`;
+  else pri=`<button class="btn pri" data-act="next">Next →</button>`;
+  app.innerHTML=`<header class="lh" style="--c:${col(li)}"><div class="wrap"><button class="back" data-act="map" aria-label="Back to map">← Map</button><div><small>${LINES[L[li].ln].n} · Station ${li+1} of ${L.length}</small><b>${L[li].title}</b></div></div><div class="wrap prog" aria-hidden="true">${prog}</div></header><main class="wrap card" id="card" style="--c:${col(li)}">${body}</main><nav class="nav"><div class="wrap"><button class="btn" data-act="prev">← Back</button><span>${si+1} / ${st.length}</span>${pri}</div></nav>`;
+  if(s.t===`lab`)LAB[s.kind].init();
+}
+
+function ready(s){
+  if(s.t===`mcq`)return T.sel!=null;
+  if(s.t===`multi`)return(T.sel||[]).length>0;
+  if(s.t===`match`)return s.pairs.every((p,i)=>T.m&&T.m[i]!=null&&T.m[i]!=='');
+  if(s.t===`sort`)return s.items.every((p,i)=>T.s&&T.s[i]!=null);
+  if(s.t===`num`)return T.n!=null&&!isNaN(parseNum(T.n));
+  return true}
+const parseNum=v=>parseFloat(String(v).replace(/[,$\s]/g,''));
+function grade(s){
+  if(s.t===`mcq`)return T.sel===s.a;
+  if(s.t===`multi`)return[...T.sel].sort().join()===[...s.a].sort().join();
+  if(s.t===`match`)return s.pairs.every((p,i)=>+T.m[i]===i);
+  if(s.t===`order`)return T.o.every((v,i)=>v===i);
+  if(s.t===`sort`)return s.items.every((it,i)=>T.s[i]===it[1]);
+  if(s.t===`num`)return Math.abs(parseNum(T.n)-s.a)<=(s.tol||0)+1e-9;
+  return true}
+function fb(s,ok){
+  let x='';
+  if(!ok&&s.t===`num`)x=`<p>Answer: <b>${s.a.toLocaleString()} ${s.unit}</b></p>`;
+  if(!ok&&s.t===`order`)x=`<p>Correct order:</p><ol>${s.items.map(t=>`<li>${t}</li>`).join('')}</ol>`;
+  const why=s.why?`<p>${s.why}</p>`:'';
+  return`<div class="fb ${ok?'ok':'bad'}" role="status"><b>${ok?'Correct.':'Not quite.'}</b>${x}${why}<button class="link" data-act="retry">Try this one again</button></div>`}
+
+const R={
+learn:(s)=>`<p class="kick">Read · ${s.ref}</p><h2>${s.h}</h2><div class="prose">${s.b}</div>`,
+mcq:(s,k,lk)=>{const p=perm(s.o.length,k);return`<p class="kick">${typeName.mcq}</p><p class="q">${s.q}</p><div class="opts">${p.map(i=>{let c=T.sel===i?'sel':'';if(lk){if(i===s.a)c='ok';else if(T.sel===i)c='bad'}return`<button class="opt ${c}" data-act="pick" data-i="${i}" ${lk?'disabled':''}>${s.o[i]}</button>`}).join('')}</div>`},
+multi:(s,k,lk)=>{const p=perm(s.o.length,k),sel=T.sel||[];return`<p class="kick">${typeName.multi}</p><p class="q">${s.q}</p><div class="opts">${p.map(i=>{const on=sel.includes(i),right=s.a.includes(i);let c=on?'sel':'';if(lk){c=on?(right?'ok':'bad'):(right?'miss':'')}return`<button class="opt ${c}" data-act="tog" data-i="${i}" aria-pressed="${on}" ${lk?'disabled':''}>${on?'☑':'☐'}&nbsp; ${s.o[i]}</button>`}).join('')}</div>`},
+match:(s,k,lk)=>{const p=perm(s.pairs.length,k);T.m=T.m||{};return`<p class="kick">${typeName.match}</p><p class="q">${s.q}</p>${s.pairs.map((pr,i)=>{const v=T.m[i]??'';let mk='';if(lk)mk=+v===i?`<span class="mk ok">✓ Correct</span>`:`<span class="mk bad">✗ Correct match: ${pr[1]}</span>`;return`<div class="mrow"><span>${pr[0]}</span><div><select id="m-${k}-${i}" data-act="match" data-i="${i}" ${lk?'disabled':''} aria-label="Match for ${pr[0]}"><option value="">Choose…</option>${p.map(j=>`<option value="${j}" ${String(v)===String(j)?'selected':''}>${s.pairs[j][1]}</option>`).join('')}</select>${mk}</div></div>`}).join('')}`},
+order:(s,k,lk)=>{if(!T.o)T.o=perm(s.items.length,k);const n=T.o.length;return`<p class="kick">${typeName.order}</p><p class="q">${s.q}</p><p class="hint">Use the arrows to reorder, first at the top.</p>${T.o.map((v,i)=>`<div class="orow"><em>${i+1}</em><span>${s.items[v]}${lk?(v===i?' <span class="mk ok">✓</span>':' <span class="mk bad">✗</span>'):''}</span><span class="ud"><button data-act="up" data-i="${i}" aria-label="Move up" ${lk||i===0?'disabled':''}>↑</button><button data-act="down" data-i="${i}" aria-label="Move down" ${lk||i===n-1?'disabled':''}>↓</button></span></div>`).join('')}`},
+sort:(s,k,lk)=>{const p=perm(s.items.length,k);T.s=T.s||{};return`<p class="kick">${typeName.sort}</p><p class="q">${s.q}</p>${p.map(i=>{const it=s.items[i],v=T.s[i];return`<div class="srow"><span>${it[0]}</span><div class="seg" role="group">${s.bk.map((b,j)=>{let c=v===j?'sel':'';if(lk){if(j===it[1]&&v===j)c='ok';else if(v===j)c='bad'}return`<button class="${c}" data-act="bk" data-i="${i}" data-b="${j}" aria-pressed="${v===j}" ${lk?'disabled':''}>${b}</button>`}).join('')}</div>${lk&&v!==it[1]?`<span class="mk bad">Belongs in: ${s.bk[it[1]]}</span>`:''}</div>`}).join('')}`},
+num:(s,k,lk)=>`<p class="kick">${typeName.num}</p><p class="q">${s.q}</p><div class="num"><input type="text" inputmode="decimal" id="n-${k}" data-act="num" value="${T.n??''}" ${lk?'disabled':''} aria-label="Your answer" autocomplete="off"><span>${s.unit}</span></div>`,
+open:(s,k)=>`<p class="kick">${typeName.open}</p><p class="q">${s.q}</p><textarea id="t-${k}" data-act="txt" placeholder="Write your answer before you look at the model answer…">${(T.txt||'').replace(/</g,'&lt;')}</textarea>${T.shown?`<div class="model"><b>Model answer</b>${s.model}</div>`:`<button class="link" data-act="reveal">Show model answer</button>`}`,
+lab:(s)=>`<p class="kick">${typeName.lab}</p><h2>${s.h}</h2><p class="q" style="font-weight:500">${s.q}</p>${LAB[s.kind].html()}`,
+cards:(s)=>{const n=s.cards.length;T.ci=T.ci||0;const c=s.cards[T.ci];return`<p class="kick">${typeName.cards} · ${n} cards</p><h2>${s.h}</h2><p class="hint" style="margin:0 0 14px">Tap the card to flip it. Try to say the answer first.</p><div class="deck"><button class="fc ${T.flip?'back':''}" data-act="flip" aria-live="polite"><span><small>${T.flip?'Answer':'Term'} · ${T.ci+1}/${n}</small>${T.flip?c[1]:c[0]}</span></button><div class="dk"><button class="btn" data-act="cprev" ${T.ci===0?'disabled':''}>← Prev</button><button class="btn" data-act="cnext" ${T.ci===n-1?'disabled':''}>Next card →</button></div></div>`},
+end:(s,k,lk,li)=>{const sc=score(li),miss=L[li].steps.map((x,i)=>[x,i]).filter(([x,i])=>graded(x)&&!(S.ans[key(li,i)]?.ok));const pct=sc.g?Math.round(sc.c/sc.g*100):100;return`<p class="kick">Station complete</p><h2>${L[li].title}</h2>${sc.g?`<p class="score">${sc.c}/${sc.g}</p><p>${pct===100?'Every answer correct. On to the next station.':pct>=70?'Solid. Have another go at the ones you missed so they stick.':'Worth one more pass: retry the missed ones, then reread the summaries.'}</p>`:`<p>Review deck finished. ${CH.next}</p>`}${miss.length?`<h3 style="margin-top:22px">To revisit</h3><ul class="miss">${miss.map(([x])=>`<li>${x.q}</li>`).join('')}</ul><button class="btn" data-act="redo" style="margin-top:10px">Retry missed questions</button>`:''}<p class="ref">Book reference: ${L[li].ref}</p>`}
+};
+
+/* labs */
+let ro=null;
+const $id=i=>document.getElementById(i);
+const LAB={};
+const seg=(name,arr,cur,lab)=>`<div><b>${name}</b><div class="seg" role="group" style="margin-top:6px">${arr.map((x,i)=>`<button data-act="labact" data-g="${lab}" data-v="${i}" class="${cur===i?'sel':''}" aria-pressed="${cur===i}">${Array.isArray(x)?x[0]:x}</button>`).join('')}</div></div>`;
+
+const QSIZES=[8,32,70,120,235,405,671];
+const QFMT=[
+  [`FP16 / BF16`,2,`Baseline`,`ok`,`Native training precision. Zero quantization loss.`],
+  [`FP8`,1,`~1.3–1.5×`,`ok`,`Sweet spot for quality-sensitive production on Hopper+.`],
+  [`MXFP8`,1.03,`~1.3–1.5×`,`ok`,`Block-32 microscaling adds tiny scale overhead; great dynamic range.`],
+  [`MXFP4`,0.53,`~1.7–2.2×`,`warn`,`Block-32 microscaling on Blackwell. Verify perplexity & evals closely.`],
+  [`NVFP4`,0.56,`~1.7–2.2×`,`warn`,`Block-16 + global FP32 scale on Blackwell. Best 4-bit quality; still verify evals.`]
+];
+const QKV=[[`Weights only`,1],[`Weights + KV cache`,2]];
+LAB.quant={
+ html(){T.qi=T.qi??2;T.qf=T.qf??1;T.qk=T.qk??0;return`<div class="lab">
+  <label for="r-qs">Model size <output id="o-qs"></output><input type="range" id="r-qs" data-act="lab" min="0" max="${QSIZES.length-1}" step="1" value="${T.qi}"></label>
+  ${seg(`Number format`,QFMT,T.qf,`f`)}
+  ${seg(`Scope`,QKV,T.qk,`k`)}
+  <div id="qbars"></div>
+  <div class="verd" id="qverd" role="status"></div>
+  <div class="calc" id="qcalc"></div>
+  <p class="hint" style="margin:0">Rough VRAM weights only (plus microscaling factor overhead estimate). Speedup reflects the book's 30–50% rule per precision halving rather than an ideal 2×. Attention/softmax stays unquantized.</p>
+ </div>`},
+ init(){this.draw()},
+ input(t){T.qi=+t.value;this.draw()},
+ act(b){const k={f:'qf',k:'qk'}[b.dataset.g];T[k]=+b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});this.draw()},
+ draw(){
+  const P=QSIZES[T.qi],[fn,by,spd,cls,note]=QFMT[T.qf],kv=T.qk===1;
+  $id('o-qs').textContent=`${P}B parameters`;
+  const wBase=P*2, wQ=Math.round(P*by);
+  const b200=Math.ceil(wQ*1.25/180);
+  $id('qbars').innerHTML=
+    `<div class="pbar"><span>FP16 weights</span><div class="trk"><i class="raw" style="width:100%"></i></div><em>${wBase.toLocaleString()} GB</em></div>`+
+    `<div class="pbar"><span>${fn} weights</span><div class="trk"><i class="fin" style="width:${(wQ/wBase*100).toFixed(1)}%"></i></div><em>${wQ.toLocaleString()} GB</em></div>`;
+  $id('qverd').className='verd '+cls;
+  $id('qverd').textContent=`${fn}: ${note}${kv?' Quantizing the KV cache also doubles KV room and speeds prefix/disaggregated transfers — watch compounding errors.':''}`;
+  $id('qcalc').innerHTML=
+    `<div>Weight memory cut<b>${Math.round((1-wQ/wBase)*100)}%</b></div>`+
+    `<div>Typical LLM speedup<b>${spd}</b></div>`+
+    `<div>Rough B200s (180 GB)<b>${b200}×</b></div>`;
+ }
+};
+
+const SBATCH=[[`Low batch (spare compute)`,0],[`High batch (saturated)`,1]];
+LAB.spec={
+ html(){T.sk=T.sk??4;T.sp=T.sp??75;T.so=T.so??25;T.sb=T.sb??0;return`<div class="lab">
+  <label for="r-sk">Draft sequence length (k) <output id="o-sk"></output><input type="range" id="r-sk" data-act="lab" min="1" max="10" step="1" value="${T.sk}"></label>
+  <label for="r-sp">Per-token acceptance rate <output id="o-sp"></output><input type="range" id="r-sp" data-act="lab" min="30" max="95" step="5" value="${T.sp}"></label>
+  <label for="r-so">Draft + verify overhead (fraction of 1 target pass) <output id="o-so"></output><input type="range" id="r-so" data-act="lab" min="10" max="50" step="5" value="${T.so}"></label>
+  ${seg(`Batch regime`,SBATCH,T.sb,`b`)}
+  <div id="sbars"></div>
+  <div class="verd" id="sverd" role="status"></div>
+  <div class="calc" id="scalc"></div>
+  <p class="hint" style="margin:0">Simplified independent-token model: position i survives with probability p^i because one rejected token discards all drafts after it. Real acceptance rates depend on temperature, prompt domain and speculator architecture.</p>
+ </div>`},
+ init(){this.draw()},
+ input(t){if(t.id==='r-sk')T.sk=+t.value;else if(t.id==='r-sp')T.sp=+t.value;else if(t.id==='r-so')T.so=+t.value;this.draw()},
+ act(b){T.sb=+b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});this.draw()},
+ draw(){
+  const k=T.sk,p=T.sp/100,ov=T.so/100,sat=T.sb===1;
+  $id('o-sk').textContent=`${k} draft tokens`;
+  $id('o-sp').textContent=`${T.sp}%`;
+  $id('o-so').textContent=`${T.so}%`;
+  let expAcc=0,bars='';
+  for(let i=1;i<=k;i++){const surv=Math.pow(p,i);expAcc+=surv;bars+=`<div class="pbar"><span>Draft #${i}</span><div class="trk"><i class="fin" style="width:${(surv*100).toFixed(1)}%"></i></div><em>${Math.round(surv*100)}%</em></div>`}
+  $id('sbars').innerHTML=bars;
+  const tokPerPass=1+expAcc;
+  const cost=sat?1+ov*3.2:1+ov;
+  const net=tokPerPass/cost;
+  const v=$id('sverd');
+  if(sat){v.className='verd bad';v.textContent=`High batch saturates compute: verification competes with real requests. Disable speculation dynamically here.`}
+  else if(net>=1.2){v.className='verd ok';v.textContent=`Solid win: ${net.toFixed(2)}× net TPS speedup with spare decode compute.`}
+  else if(net>=1.0){v.className='verd warn';v.textContent=`Marginal gain (${net.toFixed(2)}×). Try shorter drafts or a higher-acceptance speculator like EAGLE.`}
+  else{v.className='verd bad';v.textContent=`Net slowdown (${net.toFixed(2)}×): drafting and verification cost more than the accepted tokens save.`}
+  $id('scalc').innerHTML=
+    `<div>Expected tokens/pass<b>${tokPerPass.toFixed(2)}</b></div>`+
+    `<div>Expected accepted<b>${expAcc.toFixed(2)} / ${k}</b></div>`+
+    `<div>Estimated speedup<b>${net.toFixed(2)}×</b></div>`;
+ }
+};
+
+function view(){cancelAnimationFrame(raf);ro?.disconnect();if(S.pos.l==null)home();else lesson();save()}
+function move(d){const st=stepsOf(S.pos.l);const n=S.pos.s+d;if(n<0){S.pos.l=null}else if(n<st.length){S.pos.s=n}view();scrollTo(0,0)}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,i=+b.dataset.i;
+  const li=S.pos.l,s=li!=null?stepsOf(li)[S.pos.s]:null;
+  if(a===`go`){S.pos={l:i,s:S.fin[L[i].id]?0:(S.at[L[i].id]||0)};T={};view();scrollTo(0,0)}
+  else if(a===`map`){S.pos.l=null;view();scrollTo(0,0)}
+  else if(a===`next`)move(1);
+  else if(a===`prev`)move(-1);
+  else if(a===`nextl`){S.pos={l:li+1,s:0};view();scrollTo(0,0)}
+  else if(a===`pick`){T.sel=i;view()}
+  else if(a===`tog`){const sel=T.sel||[];T.sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i];view()}
+  else if(a===`bk`){T.s=T.s||{};T.s[i]=+b.dataset.b;view()}
+  else if(a===`up`||a===`down`){const j=a===`up`?i-1:i+1;[T.o[i],T.o[j]]=[T.o[j],T.o[i]];view();document.querySelectorAll(`[data-act="${a}"]`)[j]?.focus()}
+  else if(a===`check`){if(!ready(s))return;const k=key(li,S.pos.s);const v=JSON.parse(JSON.stringify(T));S.ans[k]={ok:grade(s),v};view()}
+  else if(a===`retry`){const k=key(li,S.pos.s);delete S.ans[k];T={};view()}
+  else if(a===`reveal`){T.shown=1;view()}
+  else if(a===`labact`)LAB[s.kind].act(b);
+  else if(a===`flip`){T.flip=!T.flip;view()}
+  else if(a===`cnext`||a===`cprev`){T.ci+=a===`cnext`?1:-1;T.flip=0;view()}
+  else if(a===`redo`){let first=null;L[li].steps.forEach((x,j)=>{const k=key(li,j);if(graded(x)&&!(S.ans[k]?.ok)){delete S.ans[k];if(first==null)first=j}});T={};S.pos.s=first??0;view();scrollTo(0,0)}
+});
+app.addEventListener('change',e=>{const t=e.target;if(t.dataset.act===`match`){T.m=T.m||{};T.m[+t.dataset.i]=t.value;view();document.getElementById(t.id)?.focus()}});
+app.addEventListener('input',e=>{const t=e.target,a=t.dataset.act;
+  if(a===`num`){T.n=t.value;const c=document.querySelector('[data-act="check"]');if(c)c.disabled=!ready(stepsOf(S.pos.l)[S.pos.s])}
+  else if(a===`txt`){T.txt=t.value}
+  else if(a===`lab`)LAB[stepsOf(S.pos.l)[S.pos.s].kind].input(t);
+});
+app.addEventListener('keydown',e=>{if(e.key===`Enter`&&e.target.dataset.act===`num`){document.querySelector('[data-act="check"]:not(:disabled)')?.click()}});
+addEventListener('keydown',e=>{if(S.pos.l==null||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key===`ArrowRight`)document.querySelector('[data-act="next"],[data-act="nextl"]')?.click();if(e.key===`ArrowLeft`)move(-1)});
+
+function start(d){let x=d&&d.ans?d:null;if(!x){try{x=JSON.parse(localStorage.getItem(LS))}catch(e){}}if(x&&x.ans)S=Object.assign(S,x);S.fin=S.fin||{};S.at=S.at||{};S.pos=S.pos||{l:null,s:0};view()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
