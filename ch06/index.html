@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inference Engineering · Ch 6 workbook</title>
+<meta name="claude:search" content="An interactive study workbook for Chapter 6 (Modalities) of the book Inference Engineering: vision language models, omni-modal pipelines, embedding models, ASR with Whisper and diarization, TTS and speech-to-speech, image generation with CFG skip, video generation with attention quantization and Context Parallelism. Ten stations with two hands-on labs and flashcards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0b0b0c,#eef1f5);--mut:light-dark(#5b6170,#9aa3b2);--line:light-dark(#e3e6eb,#29303b);--card:light-dark(#fff,#151a22);--soft:light-dark(#f3f5f8,#1a2029);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--okbg:light-dark(#e7f6ee,#0f2a1d);--badbg:light-dark(#fdecea,#2e1513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap" style="padding-top:40px"><h1 style="font-size:40px;font-weight:800">Inference Engineering · Chapter 6</h1><p>Loading the workbook…</p></div></div>
+
+<style>
+.top{background:light-dark(#0b0b0c,#1a2029);color:#fff;padding:36px 0 30px}
+.top h1{font-size:clamp(32px,6vw,50px);font-weight:800;letter-spacing:-.01em}
+.top p{margin:10px 0 0;max-width:60ch;opacity:.8}
+.top .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+.big{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--amber);color:#111;font-weight:700}
+.stat{font-size:15px;opacity:.85}
+.stat b{font-size:22px;margin-right:4px}
+.map{padding:26px 0 60px}
+.st,.ln{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.st{min-height:76px;border:0;background:none;width:100%;text-align:left;padding:0;border-radius:12px}
+.st:hover .tx b{text-decoration:underline}
+.rail{position:relative;align-self:stretch;display:grid;place-items:center}
+.rail::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:10px;margin-left:-5px;background:var(--c)}
+.first .rail::before{top:50%}.last .rail::before{bottom:50%}
+.dot{position:relative;width:26px;height:26px;border-radius:50%;background:var(--bg);border:6px solid var(--c);display:grid;place-items:center}
+.dot.done{background:var(--c)}
+.dot.done::after{content:"";width:7px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.ix{position:relative;width:40px;height:40px;border-radius:12px;background:var(--bg);border:5px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:16px}
+.ln{min-height:64px}
+.ln h2{font-size:22px;font-weight:800}
+.ln small{display:block;color:var(--mut);font-size:14px}
+.tx b{display:block;font-size:18px;font-weight:700;line-height:1.25}
+.tx small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.sc{font-weight:700;font-size:15px;padding:4px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.sc.full{background:var(--okbg);color:var(--green)}
+.note{color:var(--mut);font-size:14px;margin-top:18px}
+</style>
+
+<style>
+.lh{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.lh .wrap{display:flex;gap:12px;align-items:center;padding-top:10px;padding-bottom:10px}
+.back{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:none;font-weight:600;flex:none}
+.lh small{display:block;color:var(--mut);font-size:13px}
+.lh b{display:block;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog{display:flex;gap:3px;padding-bottom:10px}
+.prog i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.prog i.seen{background:var(--mut);opacity:.45}.prog i.ok{background:var(--green)}.prog i.bad{background:var(--red)}
+.prog i.cur{outline:2px solid var(--ink);outline-offset:1px}
+.card{padding-top:26px;padding-bottom:130px}
+.kick{font-size:14px;font-weight:700;color:var(--c);margin:0 0 8px}
+.card h2{font-size:clamp(26px,4.6vw,36px);font-weight:800;margin-bottom:14px}
+.q{font-size:19px;font-weight:600;line-height:1.4;margin:0 0 16px}
+.prose p,.prose li{max-width:66ch}
+.prose ul{padding-left:20px}.prose li{margin:6px 0}
+.prose table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+.prose td,.prose th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.prose th{font-weight:700}
+.ref{color:var(--mut);font-size:14px;margin-top:18px}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--card);line-height:1.4}
+.opt.sel{border-color:var(--ink)}
+.opt.ok{border-color:var(--green);background:var(--okbg)}
+.opt.bad{border-color:var(--red);background:var(--badbg)}
+.opt.miss{border-color:var(--green);border-style:dashed}
+.opt:disabled{cursor:default;color:inherit}
+.hint{color:var(--mut);font-size:14px;margin:-8px 0 14px}
+.mrow,.srow,.orow{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mrow{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+@media(max-width:560px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.mrow span,.srow span{font-weight:600}
+select,input[type=text],textarea{width:100%;min-height:46px;padding:10px 12px;font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:120px;resize:vertical}
+.mk{font-size:14px;font-weight:600}
+.mk.ok{color:var(--green)}.mk.bad{color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.seg button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button.ok{background:var(--green);border-color:var(--green);color:#fff}
+.seg button.bad{background:var(--red);border-color:var(--red);color:#fff}
+.orow{grid-template-columns:32px minmax(0,1fr) auto;align-items:center}
+.orow em{font-style:normal;font-weight:800;font-size:20px;color:var(--c)}
+.ud{display:flex;gap:6px}
+.ud button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:18px}
+.ud button:disabled{opacity:.3}
+.num{display:flex;gap:10px;align-items:center;max-width:360px}
+.num span{font-weight:600;white-space:nowrap}
+.fb{margin-top:20px;padding:16px;border-radius:12px;border-left:6px solid}
+.fb.ok{background:var(--okbg);border-color:var(--green)}
+.fb.bad{background:var(--badbg);border-color:var(--red)}
+.fb p{margin:6px 0 0}
+.fb ol{margin:8px 0 0;padding-left:22px}
+.link{background:none;border:0;padding:0;margin-top:10px;font-weight:700;text-decoration:underline;min-height:44px}
+.model{margin-top:16px;padding:16px;border-radius:12px;background:var(--soft)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.nav .wrap{display:flex;align-items:center;gap:12px}
+.nav span{flex:1;text-align:center;color:var(--mut);font-size:14px}
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:none;font-weight:700}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri:disabled{opacity:.35;cursor:default}
+</style>
+
+<style>
+.lab{display:grid;gap:14px}
+.lab label{display:grid;gap:4px;font-weight:600}
+.lab output{font-weight:800;color:var(--c)}
+input[type=range]{width:100%;height:44px;accent-color:var(--c)}
+.calc{display:flex;flex-wrap:wrap;gap:8px}
+.calc div{padding:10px 14px;border-radius:10px;background:var(--soft);font-size:14px}
+.calc b{display:block;font-size:22px}
+.pbar{display:grid;grid-template-columns:8em minmax(0,1fr) 4.8em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.pbar span{font-weight:600}.pbar em{font-style:normal;font-weight:700;text-align:right}
+.trk{position:relative;height:18px;border-radius:6px;background:var(--soft);overflow:hidden}
+.trk i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .25s}
+.trk .raw{background:var(--c);opacity:.28}.trk .fin{background:var(--c)}
+.verd{padding:14px 16px;border-radius:12px;font-weight:700}
+.verd.ok{background:var(--okbg);color:var(--green)}
+.verd.warn{background:light-dark(#fff6e0,#2b2410);color:light-dark(#8a5a00,#ffcf5c)}
+.verd.bad{background:var(--badbg);color:var(--red)}
+.hub{display:inline-block;color:#fff;opacity:.8;margin-bottom:14px;font-weight:600}
+.deck{display:grid;gap:12px}
+.fc{min-height:220px;border-radius:16px;border:3px solid var(--c);background:var(--card);padding:24px;display:grid;place-items:center;text-align:center;font-size:20px;line-height:1.45}
+.fc.back{background:var(--soft);font-size:17px}
+.fc small{display:block;color:var(--mut);font-size:13px;margin-bottom:8px}
+.dk{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.score{font-size:clamp(48px,10vw,72px);font-weight:800;line-height:1;color:var(--c)}
+.miss li{margin:6px 0}
+</style>
+
+<script>
+const CH={ls:`ie-wb-ch06-v1`,title:`Inference Engineering · Ch 6 workbook`,h:`Beyond text to text`,p:`An interactive workbook for <i>Inference Engineering</i> by Philip Kiely, covering Chapter 6 (Modalities): vision language models, embeddings, ASR and diarization, TTS and speech-to-speech, image generation and video generation. Ten stations with two hands-on labs.`,next:`Come back to it before you start Chapter 7 (Production).`};
+const LINES={0:{n:`Part A`,b:`A`,t:`Vision and embeddings`,c:`var(--blue)`},1:{n:`Part B`,b:`B`,t:`Speech: ASR and TTS`,c:`var(--green)`},2:{n:`Part C`,b:`C`,t:`Image and video generation`,c:`var(--red)`},3:{n:`Capstone`,b:`★`,t:`Put it all together`,c:`var(--amber)`}};
+const L=[
+{id:`u1`,ln:0,title:`Two archetypes, many modalities`,ref:`Ch 6 intro · pp. 155–156`,steps:[
+{t:`learn`,h:`Every modality fits one of two patterns`,ref:`Ch 6 intro, pp. 155–156`,b:`<p>A model's <b>modality</b> describes what inputs it takes and what outputs it produces. Even across a wide range of tasks—VLMs, embeddings, ASR, TTS, speech-to-speech, image/video generation, captioning and segmentation—generative AI models fall into just two broad archetypes:</p><ul><li><b>Autoregressive token generation</b>: start from a tokenized sequence and predict the next token (LLMs, VLMs, embeddings, ASR, TTS). Many LLM engines and techniques carry right over.</li><li><b>Iterative denoising</b>: start from random noise and refine toward the output (image and video generation, increasingly hybrid diffusion transformers). Same optimization philosophy, very different details.</li></ul><p>Each modality also changes how you measure success. A single audio token from a TTS model means little to a user—so instead of raw TTFT, you might track <b>time to first word</b> or <b>time to first sentence</b>.</p>`},
+{t:`sort`,q:`Sort each modality by its primary generative archetype.`,bk:[`Autoregressive / transformer`,`Iterative denoising`],items:[[`Vision language model (VLM)`,0],[`ASR transcription (Whisper)`,0],[`TTS speech synthesis (Orpheus)`,0],[`Image generation (diffusion)`,1],[`Video generation`,1]],why:`Token-based modalities borrow heavily from LLM engines, while image and video generation require diffusion-oriented tooling.`},
+{t:`match`,q:`Match each category to its input → output modality.`,pairs:[[`Vision language`,`Text + image/video → text`],[`Embedding`,`Text or image/video → fixed vector`],[`ASR (transcription)`,`Voice audio → text`],[`TTS (speech synthesis)`,`Text → voice audio`],[`Image editing`,`Text + image → image`]],why:`Modalities are defined by their input and output types.`},
+{t:`mcq`,q:`Why do TTS systems often measure "time to first sentence" instead of raw TTFT?`,o:[`A single audio token isn't meaningful on its own to a listener`,`TTS models don't produce tokens`,`Audio always arrives all at once after 10 seconds`,`TTFT cannot be measured in milliseconds`],a:0,why:`Always match latency metrics to what the user actually perceives for that modality.`}
+]},
+{id:`u2`,ln:0,title:`Vision language and omni models`,ref:`§6.1–6.1.2 · pp. 156–159`,steps:[
+{t:`learn`,h:`Images, video clips and downsampling`,ref:`§6.1–6.1.2, pp. 156–159`,b:`<p>A <b>vision language model (VLM)</b> pairs a standard <b>LLM</b> with a much smaller <b>vision encoder</b> that turns images/videos into visual tokens (for example, Mistral Large 3 uses a ~2B vision encoder alongside a 673B LLM). Because vision encoders vary widely across models, runtime support is more fragmented—making <b>vLLM</b> and <b>SGLang</b> especially important.</p><p>The core inference challenge is <b>long sequences and large KV caches</b>:</p><ul><li>One high-resolution image adds roughly <b>1,000 visual tokens</b> (about <b>4×</b> more than a low-res version).</li><li>Cinematic video runs at <b>24 frames/second</b>—so 4 seconds of un-downsampled HD video is nearly <b>100,000 tokens</b>!</li><li><b>Downsampling</b> (lower resolution and/or frame rate) is practically mandatory for video and multi-image inputs.</li></ul><p>All five Chapter 5 techniques help (KV quantization, EAGLE speculation, prefix caching on repeated images, TP, and prefill disaggregation). And for <b>omni</b> pipelines, remember smaller specialized models (like dedicated <b>OCR</b>) often beat general VLMs on speed and accuracy—scale each pipeline stage independently.</p>`},
+{t:`lab`,kind:`vtok`,h:`Lab: visual token budget`,q:`Switch between images and video clips, then adjust resolution and frame rate to see how quickly visual tokens fill your context window.`},
+{t:`num`,q:`At 24 fps and ~1,000 tokens per high-res frame, roughly how many visual tokens does a 4-second un-downsampled video clip produce?`,a:96000,tol:1000,unit:`tokens`,why:`4 s × 24 fps = 96 frames × 1,000 tokens/frame = 96,000 tokens (nearly 100K)!`},
+{t:`match`,q:`Match each Chapter 5 technique to its VLM role.`,pairs:[[`KV cache quantization`,`Shrinks memory for long image/video token sequences`],[`Prefix caching`,`Reuses KV state for images across multi-turn chats`],[`Disaggregation`,`Isolates long visual prefills on dedicated workers`],[`Downsampling`,`Reduces visual token count via lower resolution or fps`]],why:`Downsampling is the new quality-speed lever unique to visual inputs.`},
+{t:`mcq`,q:`Why do production VLM stacks often keep a dedicated OCR model in the pipeline?`,o:[`Small specialized OCR models are often faster and more accurate at reading text than a general VLM`,`VLMs can never process text inside images`,`OCR models don't run on GPUs`,`Dedicated OCR eliminates the need for an LLM`],a:0,why:`Omni models are versatile, but narrow specialized models frequently win on speed and accuracy for specific sub-tasks.`},
+{t:`mcq`,q:`About how many times more visual tokens does a high-resolution image take compared with a low-resolution representation?`,o:[`About 4× more tokens`,`1.1× more tokens`,`100× more tokens`,`The exact same number of tokens`],a:0,why:`Doubling both width and height quadruples the number of image patches/tokens.`},
+{t:`multi`,q:`Why is runtime support for VLMs more fragmented than for text-only LLMs? Select all that apply.`,o:[`Vision encoders vary widely in architecture and implementation`,`Vision encoders require patching and encoding images before LLM prefill`,`Some models use attention variants for image tokens`,`VLMs never use transformers`],a:[0,1,2],why:`That fragmentation increases the value of broad engines like vLLM and SGLang.`}
+]},
+{id:`u3`,ln:0,title:`Embedding models`,ref:`§6.2–6.2.2 · pp. 159–162`,steps:[
+{t:`learn`,h:`Two architectures, two traffic profiles`,ref:`§6.2–6.2.2, pp. 159–162`,b:`<p>An <b>embedding model</b> maps variable-length text (or media) into a fixed-length semantic vector for RAG, agent memory, search and recommendations. Two traffic profiles behave very differently—split them if you have enough volume:</p><ul><li><b>High-throughput backfills</b>: bulk indexing of millions of docs.</li><li><b>Low-latency lookups</b>: live user search/retrieval queries where every millisecond counts.</li></ul><p>Two transformer architectures dominate: <b>BERT-style</b> encoders (&lt;1B, fast for simple tasks) and <b>LLM-based</b> embedders (≤8B, much stronger quality). <b>Matryoshka</b> representations let you truncate vector dimensionality dynamically (affects storage/search speed, not inference time). Never compare vectors across different embedding models—they live in different semantic spaces.</p><p>For inference: <b>TensorRT-LLM</b> leads (with its XQA attention kernel and fusion), alongside vLLM, SGLang, Infinity and Hugging Face <b>TEI</b>. Quantizing weights to <b>FP8</b> works well—check <b>cosine similarity ≥ 99%</b> against the original vectors. Skip prefix caching, disaggregation and multi-GPU parallelism; instead scale <b>horizontally</b> (1 GPU per replica) with huge batches and a strong <b>queueing system</b>.</p>`},
+{t:`sort`,q:`Relevant or not relevant for typical small embedding models?`,bk:[`Use it`,`Skip it`],items:[[`Large batch sizes + strong queue`,0],[`Horizontal scaling (1 GPU/replica)`,0],[`FP8 weights (check ≥99% cosine sim)`,0],[`Prefix caching`,1],[`Disaggregation`,1],[`Multi-GPU Tensor Parallelism`,1]],why:`Embedding models process tokens in parallel and are small—so parallel LLM techniques like prefix caching and disaggregation don't help.`},
+{t:`match`,q:`Match each embedding concept to what it does.`,pairs:[[`BERT-style model`,`Encoder-only, typically <1B params`],[`LLM-based embedder`,`Modern LLM backbone, typically ≤8B params`],[`Matryoshka representation`,`Lets you shorten output vectors dynamically with graceful quality loss`],[`Cosine similarity (≥99%)`,`Quality check comparing quantized vs. original vectors`]],why:`Always verify quantized embeddings stay virtually identical to the original semantic space.`},
+{t:`mcq`,q:`Changing an embedding model's Matryoshka output dimensionality mainly impacts which part of your system?`,o:[`Storage, retrieval and similarity-math time in the vector database`,`LLM prefill compute`,`CUDA kernel compilation time`,`Nothing at all`],a:0,why:`Dimensionality doesn't materially change model inference time, but it directly affects vector storage and search.`},
+{t:`mcq`,q:`Can you meaningfully compare vectors produced by two different embedding models that both output 1,024 dimensions?`,o:[`No — different models encode inputs into different semantic spaces`,`Yes, as long as the lengths match`,`Only in FP16`,`Only after sorting the numbers`],a:0,why:`Re-embed your corpus whenever you switch embedding models.`},
+{t:`multi`,q:`Which runtimes are named in Chapter 6 for serving text embedding models? Select all that apply.`,o:[`TensorRT-LLM (fastest where supported)`,`vLLM and SGLang`,`TEI (Text Embedding Inference) and Infinity`,`TensorFlow 1.x`],a:[0,1,2],why:`TensorRT-LLM's XQA kernel and fusion give the top speed, while TEI and Infinity are popular specialized alternatives.`}
+]},
+{id:`u4`,ln:1,title:`ASR with Whisper and diarization`,ref:`§6.3–6.3.3 · pp. 162–166`,steps:[
+{t:`learn`,h:`Live chunks vs. long files`,ref:`§6.3–6.3.3, pp. 162–166`,b:`<p><b>Automatic speech recognition (ASR)</b> turns voice audio into text. OpenAI's <b>Whisper</b> (largest: <b>1.55B</b> params) is an encoder-decoder model: an encoder reads a <b>log-Mel spectrogram</b>, and an autoregressive decoder emits text—where most inference time is spent. Running Whisper on <b>TensorRT-LLM</b> with H100 <b>MIG slices</b> easily hits tight budgets (aim for <b>~200 ms</b> single-chunk round trip, human reaction time).</p><ul><li><b>Live streaming</b>: big win is <b>WebSockets</b> at the API server layer plus a <b>VAD</b> (Voice Activity Detection) model segmenting incoming audio. Keeping one user's stream on the same GPU lets you pass the prior chunk's output as a prefix.</li><li><b>Long files</b> (Whisper handles <b>30-second</b> chunks max): measure with <b>Real-Time Factor (RTF)</b> — e.g. 1 hour transcribed in &lt;4 s is ~<b>1000× RTF</b>. Run VAD on dedicated hardware to split on silence, transcribe chunks <b>in parallel</b> across GPUs/MIGs, then stitch by timestamp.</li><li><b>Hallucination fix</b>: detect repeated loops via compression ratio and words/minute; fix by retrying with a <b>higher temperature</b> (breaks repetition loops!) or re-chunking smaller.</li></ul><p><b>Diarization</b> ("who spoke when", e.g. <code>pyannote</code>) is a classic ML pipeline (segmentation, embedding, clustering)—not a transformer—and typically takes <b>at least 2× longer</b> than transcription.</p>`},
+{t:`match`,q:`Match each ASR component or metric to its role.`,pairs:[[`Log-Mel spectrogram`,`Processed audio waveform fed to Whisper's encoder`],[`VAD`,`Detects speech and splits audio on silence instead of hard cuts`],[`RTF (Real-Time Factor)`,`Audio duration ÷ transcription time (e.g. 1000×)`],[`pyannote (diarization)`,`Labels who spoke when using segmentation, embedding and clustering`]],why:`Infrastructure and pipeline design—not just model tweaks—drive most ASR gains.`},
+{t:`num`,q:`If an optimized pipeline transcribes 1 hour (3,600 seconds) of audio in 3.6 seconds, what is its Real-Time Factor (RTF)?`,a:1000,tol:0,unit:`×`,why:`3,600 ÷ 3.6 = 1,000× RTF.`},
+{t:`mcq`,q:`When a Whisper chunk gets stuck in a hallucinated repetition loop, what counterintuitive fix does Chapter 6 recommend?`,o:[`Re-run the chunk with a higher temperature (or re-chunk it smaller)`,`Lower the temperature to 0.0`,`Make the chunk 10 minutes long`,`Skip the encoder entirely`],a:0,why:`Higher temperature breaks repetitive decoding loops; re-chunking is the second fallback.`},
+{t:`sort`,q:`Live streaming ASR or long-file batch ASR?`,bk:[`Live streaming`,`Long-file batch`],items:[[`Target ~200 ms round trip per chunk`,0],[`Use WebSockets at the API layer`,0],[`Transcribe chunks in parallel, stitch by timestamp`,1],[`Measured with Real-Time Factor (RTF)`,1]],why:`Sequential live streams can even pass prior output as a prefix; parallel long-file pipelines trade that for huge RTF.`},
+{t:`mcq`,q:`How does diarization processing time typically compare with transcription time?`,o:[`At least 2× longer than transcription, even when highly optimized`,`10× faster than transcription`,`Zero extra time`,`Identical to VAD time`],a:0,why:`Diarization chains multiple classic ML stages (segmentation, embedding, clustering).`}
+]},
+{id:`u5`,ln:1,title:`TTS and speech-to-speech`,ref:`§6.4–6.4.2 · pp. 166–169`,steps:[
+{t:`learn`,h:`LLM-backed speech synthesis`,ref:`§6.4–6.4.2, pp. 166–169`,b:`<p>Modern <b>text-to-speech (TTS)</b> models like <b>Orpheus TTS</b> (derived from Llama 3.2 3B) are fine-tuned LLMs with an expanded vocabulary of audio tokens. That means LLM optimizations apply—<b>MIG slices</b>, <b>TensorRT-LLM</b> in-flight batching, and <b>FP8</b> weights + KV cache (unlike Whisper, which typically runs in FP16).</p><p>You also need a separate <b>audio decoder</b> (e.g. compiled PyTorch <b>SNAC</b> decoder) to convert audio tokens into waveforms. It cannot use in-flight batching—use <b>dynamic batching</b> with a short timeout (e.g. ~15 ms).</p><p>Key TTS metrics differ from chat LLMs:</p><ul><li><b>TTFB</b> (time to first byte; Orpheus hits ~<b>150 ms</b> on an H100) and <b>time to first sentence</b>.</li><li><b>TPS</b>: you only need <b>~80–100 tok/s</b> per stream for real-time audio! Past that, optimize for <b>concurrent real-time streams</b> per GPU over WebSockets.</li></ul><p>For long text backfills, watch out: TTS quality often degrades after <b>~30 seconds</b>. Meanwhile, most voice products still use a <b>cascading ASR → LLM → TTS</b> pipeline rather than unified speech-to-speech models, which remain pricier and less capable than tuned cascades.</p>`},
+{t:`match`,q:`Match each TTS concept to its role or target.`,pairs:[[`Orpheus TTS`,`~3B fine-tuned Llama 3.2 model with audio token vocabulary`],[`SNAC audio decoder`,`Converts audio tokens to waveforms via compiled PyTorch`],[`80–100 tok/s`,`Speed needed per stream for real-time audio playback`],[`TTFB (~150 ms)`,`Equivalent of TTFT for speech synthesis`]],why:`Once a stream hits real-time TPS, focus on serving more concurrent streams per GPU.`},
+{t:`mcq`,q:`Why can't you use in-flight batching for the TTS audio decoder?`,o:[`It is not an autoregressive token-by-token decoder, so use dynamic batching with a short timeout (e.g. 15 ms)`,`Audio decoders only run on CPUs`,`Dynamic batching is always slower`,`It has zero weights`],a:0,why:`Keep the LLM backbone on TensorRT-LLM in-flight batching and pair it with a compiled, dynamically batched audio decoder.`},
+{t:`sort`,q:`Which precision is typical according to Chapter 6: Whisper (ASR) or Orpheus (TTS)?`,bk:[`ASR (Whisper)`,`TTS (Orpheus)`],items:[[`Generally run in FP16`,0],[`Weights & KV cache can run in FP8`,1],[`1.55B encoder-decoder`,0],[`3B LLM + audio decoder`,1]],why:`Both are small enough to pack tightly onto H100 MIG slices.`},
+{t:`mcq`,q:`A single TTS stream already generates 120 tokens/sec (above real-time playback). What should you optimize next?`,o:[`Number of concurrent real-time streams per GPU (lower cost per user)`,`Pushing a single stream to 2,000 tok/s`,`Disabling WebSocket streaming`,`Increasing batch timeout to 5 seconds`],a:0,why:`Listeners can't consume speech faster than real time—scale concurrency instead.`},
+{t:`mcq`,q:`How are most production voice apps built today compared with unified speech-to-speech models?`,o:[`Cascading ASR → LLM → TTS pipelines, which are currently more capable and cheaper than closed speech-to-speech APIs`,`Unified open speech-to-speech models only`,`Image-to-video pipelines`,`Embedding models only`],a:0,why:`Cascades also let you optimize and scale each stage independently.`}
+]},
+{id:`u6`,ln:2,title:`Image generation and CFG skip`,ref:`§6.5–6.5.2 · pp. 169–172`,steps:[
+{t:`learn`,h:`Compute-bound denoising pipelines`,ref:`§6.5–6.5.1, pp. 169–171`,b:`<p>Image generation works by <b>iterative denoising</b> in latent space across a multi-model pipeline—10–20× smaller than frontier LLMs and <b>compute-bound</b>, not bandwidth-bound. Programmatic quality evals (even with VLMs) are directional at best; human preference evals remain the standard.</p><p>Model cards usually show unoptimized <code>diffusers</code> code. For production, use <b>SGLang Diffusion</b>, <b>TensorRT</b>, or custom <b>PyTorch</b> with:</p><ul><li><b>Attention kernels</b>: upgrade FlashAttention 2 → <b>3 (Hopper)</b> or <b>4 (Blackwell)</b>.</li><li><b>Fusion</b>: fuse small ops like <code>RMSNorm</code> so you actually reach the compute bottleneck.</li><li><b>FP8 GEMMs</b>: linear layers are usually safe to quantize to FP8 (via CuTe, CUTLASS or DeepGEMM).</li><li><b><code>torch.compile</code></b>: cache the compiled engine (takes minutes) and <b>compile on the exact target GPU model</b> (e.g. compile on B200 for B200).</li></ul>`},
+{t:`learn`,h:`One weird trick: skip guidance on late steps`,ref:`§6.5.2, p. 172`,b:`<p>Each denoising step normally runs at <b>batch size 2</b>: one pass <i>with</i> prompt guidance and one <i>without</i>. Early steps establish the composition and subject; late steps only refine fine details (the model won't turn a cat into a dog at step 40).</p><p>If you turn off guidance for the <b>last 20 steps of a 50-step run</b>, you cut total denoiser passes from <b>100 down to 80</b>—saving 20% of the work while keeping step count at 50 and preserving high visual quality!</p>`},
+{t:`lab`,kind:`cfg`,h:`Lab: CFG step saver`,q:`Adjust total denoising steps and how many late steps skip classifier-free guidance. See passes saved and latency drop.`},
+{t:`sort`,q:`Match each image-gen choice to fast turnkey serving or deep custom control.`,bk:[`Turnkey / fast setup`,`Deep custom control`],items:[[`SGLang Diffusion`,0],[`TensorRT`,0],[`PyTorch + torch.compile + custom kernels`,1]],why:`SGLang Diffusion and TensorRT get you great speed fast; PyTorch lets experts chase peak performance.`},
+{t:`match`,q:`Match each image-gen optimization to why it helps.`,pairs:[[`FlashAttention 3 / 4`,`Faster attention kernels on Hopper / Blackwell`],[`Fusing RMSNorm`,`Removes memory overhead so you hit the compute bottleneck`],[`Cache torch.compile output`,`Avoids repeating multi-minute startup compilation`],[`Skipping late CFG passes`,`Cuts denoiser passes from 2 per step to 1 without lowering step count`]],why:`Even compute-bound models need fusion and good attention kernels to stay compute-bound.`},
+{t:`num`,q:`A 50-step diffusion run normally executes 100 denoiser passes (2 per step). If you skip guidance on the last 15 steps, how many total passes run?`,a:85,tol:0,unit:`passes`,why:`First 35 steps × 2 = 70 passes, plus last 15 steps × 1 = 15 passes → 85 passes total.`},
+{t:`mcq`,q:`If you plan to deploy a torch.compile'd image model on B200 GPUs, where should you compile it?`,o:[`On a B200 GPU, because torch.compile targets the exact GPU architecture it compiles on`,`On any laptop CPU`,`On an L4 GPU`,`Inside the web browser`],a:0,why:`Hardware-specific compilation means matching the build GPU to the serving GPU.`},
+{t:`mcq`,q:`Why is skipping guidance safe mainly on late denoising steps rather than early ones?`,o:[`Early steps lock in the main subject and layout; late steps refine details`,`Early steps do zero work`,`Late steps run on CPU`,`Late steps ignore latent noise`],a:0,why:`Keep guidance early for prompt adherence, drop it late for speed.`}
+]},
+{id:`u7`,ln:2,title:`Video generation and attention quant`,ref:`§6.6–6.6.1 · pp. 173–175`,steps:[
+{t:`learn`,h:`The most demanding modality`,ref:`§6.6–6.6.1, pp. 173–175`,b:`<p><b>Video generation</b> is the heaviest modality—run it on <b>Blackwell</b> (or Rubin) whenever possible. Unlike LLMs, video is <b>compute-bound</b> and runs at <b>batch size 1</b> across a full 8-GPU node (batching doesn't help here; the only way to improve throughput and cost is making the model itself faster).</p><p>Modern models denoise the whole video in 3D latent space (<b>width, height, time</b>), making <b>attention 70–80% of compute time</b>. Two big levers:</p><ul><li><b>Reuse caching</b> (~30–40% faster): <b>timestep-based caching</b> skips whole steps; <b>transformer-based caching</b> reuses hidden states to skip layers. Test quality carefully.</li><li><b>Selective attention quantization</b>: quantize attention for <b>2× Tensor Core FLOPS</b> (not memory savings like LLMs). Protect quality by using <b>MXFP8</b> microscaling, keeping <b>early steps in FP16</b>, and keeping the <b>first &amp; last layers</b> in higher precision. Kernels like <b>SageAttention</b> (8-bit attention) implement this approach.</li></ul>`},
+{t:`match`,q:`Match each video optimization to how it works.`,pairs:[[`Timestep-based caching`,`Reuses outputs across denoising steps to skip entire steps`],[`Transformer-based caching`,`Reuses hidden states to skip layers inside the model`],[`SageAttention`,`8-bit attention kernel tuned to preserve video quality`],[`Selective step/layer quant`,`Keeps early steps and first/last layers in FP16`]],why:`Because video takes ~50 steps instead of thousands of LLM tokens, careful 8-bit attention quantization is far more viable.`},
+{t:`sort`,q:`In video generation, keep in higher precision (FP16) or quantize to MXFP8/8-bit?`,bk:[`Keep FP16`,`Quantize`],items:[[`Early denoising steps`,0],[`First and last layers`,0],[`Later detail-refining steps`,1],[`Middle hidden layers`,1]],why:`Early steps set global structure and outer layers touch inputs/outputs directly.`},
+{t:`mcq`,q:`Roughly what share of total compute time does attention consume in modern video generation models?`,o:[`70–80%`,`5–10%`,`1%`,`99.9%`],a:0,why:`That's why attention kernels, reuse caching and selective attention quantization dominate video engineering.`},
+{t:`multi`,q:`How does video generation differ from LLM serving? Select all that apply.`,o:[`Usually runs at batch size 1 across a full 8-GPU node`,`Compute-bound rather than memory-bandwidth bound`,`Quantization mainly unlocks 2× Tensor Core FLOPS rather than shrinking weight reads`,`Batching 64 requests together is the main throughput trick`],a:[0,1,2],why:`Video models are already compute-saturated at batch size 1—speed up the model itself to cut cost.`}
+]},
+{id:`u8`,ln:2,title:`Context Parallelism`,ref:`§6.6.2 · p. 176`,steps:[
+{t:`learn`,h:`Splitting the video, not the weights`,ref:`§6.6.2, p. 176`,b:`<p>Video models usually run on 8 GPUs using <b>Context Parallelism</b> instead of Tensor Parallelism:</p><ul><li><b>Replicate weights</b> on every GPU (feasible on high-VRAM GPUs like B200 because video models are much smaller than frontier LLMs).</li><li><b>Split the attention calculation</b> across GPUs—coordinated via mechanisms like <b>ring attention</b>, where each GPU holds part of the context and passes intermediate results around the ring.</li></ul><p>Because attention has <b>8 or more independent heads</b>, heads can also execute separately and recombine afterward. Even the final <b>VAE latent decode</b> (about <b>3–5%</b> of total time) can be parallelized across GPUs.</p>`},
+{t:`sort`,q:`Tensor Parallelism (LLMs) or Context Parallelism (video)?`,bk:[`Tensor Parallelism`,`Context Parallelism`],items:[[`Splits model weights inside each layer`,0],[`Replicates weights on every GPU`,1],[`Splits long 3D latent attention across GPUs via ring attention`,1],[`Built for giant 600B+ LLMs that don't fit on one GPU`,0]],why:`Context Parallelism trades replicated VRAM for parallelized attention across huge video sequences.`},
+{t:`mcq`,q:`Why is replicating model weights across all 8 GPUs feasible for video generation on B200s?`,o:[`Video models are much smaller than frontier LLMs, while their attention context is huge`,`Video models have zero weights`,`B200 GPUs share one single physical RAM chip with zero copy`,`Context Parallelism deletes half the layers`],a:0,why:`The bottleneck is massive 3D latent attention, not fitting the weights.`},
+{t:`mcq`,q:`What is ring attention's role in Context Parallelism?`,o:[`Each GPU holds a slice of the context and passes intermediate results around a ring of GPUs`,`It replaces GPUs with CPUs`,`It quantizes prompts to INT4`,`It turns video into audio`],a:0,why:`Ring attention spreads huge attention sequences across all 8 GPUs cleanly.`},
+{t:`num`,q:`If the VAE latent decoding step takes 4% of a 50-second video generation job, how many seconds is the VAE step?`,a:2,tol:0,unit:`seconds`,why:`50 × 0.04 = 2 seconds (right in Chapter 6's 3–5% range).`}
+]},
+{id:`u9`,ln:3,title:`Capstone: multimodal stack`,ref:`Uses all of Ch 6`,steps:[
+{t:`learn`,h:`The brief`,ref:`Practice scenario. The services are made up; the tradeoffs are the book's.`,b:`<p>You're designing inference for four multimodal products:</p><ul><li><b>A</b>: bulk indexing of 50 million product descriptions with an 8B embedding model.</li><li><b>B</b>: an offline podcast pipeline transcribing 1-hour episodes + labeling speakers.</li><li><b>C</b>: a real-time voice-agent TTS service using Orpheus (3B).</li><li><b>D</b>: a 50-step image generator on B200s where users want lower latency without dropping steps.</li></ul><p>Match each product to its Chapter 6 playbook.</p>`},
+{t:`match`,q:`Match each product to the best Chapter 6 strategy.`,pairs:[[`A: 50M-doc embedding backfill`,`Horizontal 1-GPU replicas, huge batches, queue, FP8 (≥99% cosine sim)`],[`B: 1-hour podcast + speakers`,`Dedicated VAD → parallel Whisper chunks → timestamp stitch + pyannote`],[`C: live Orpheus 3B TTS`,`TensorRT-LLM (FP8, MIG) + compiled SNAC decoder + WebSockets`],[`D: 50-step image gen on B200`,`FA4 + fused norms + cached B200 torch.compile + skip late CFG`]],why:`Each modality uses the right mix of runtime, batching, caching and quality checks.`},
+{t:`num`,q:`Product D runs a 50-step model (100 passes) at 40 ms per pass (4,000 ms total). If you skip guidance on the last 20 steps (80 passes), how many milliseconds does generation take?`,a:3200,tol:0,unit:`ms`,why:`80 × 40 ms = 3,200 ms — saving 800 ms (20%) with zero change in step count.`},
+{t:`mcq`,q:`In Product B (podcast transcription + diarization), which stage will take at least 2× longer than the other?`,o:[`Diarization (pyannote), compared with transcription`,`Timestamp stitching`,`VAD silence removal`,`Uploading a JSON transcript`],a:0,why:`Even well-tuned diarization pipelines take at least twice as long as Whisper transcription.`},
+{t:`mcq`,q:`On Product C, you want to add live audio streaming without rewriting the Whisper/Orpheus runtime. Where does streaming live?`,o:[`At the API server layer using WebSockets (plus VAD for ASR input)`,`Inside CUDA driver source code`,`In the tokenizer vocabulary`,`In the embedding vector database`],a:0,why:`Both ASR and TTS get their biggest live UX upgrade from streaming at the API layer.`},
+{t:`open`,q:`Why shouldn't you serve Product A (50M-doc backfill) on the same un-isolated queue as live user search lookups? Answer in 2–3 sentences.`,model:`<p>Example: "Backfills optimize for high throughput with massive batches, while live search lookups optimize for low latency where every millisecond counts. Mixing them on one pool lets huge backfill batches delay user queries. When traffic justifies the cost, Chapter 6 recommends separating backfills and low-latency lookups into distinct systems."</p>`}
+]},
+{id:`u10`,ln:3,title:`Review deck`,ref:`Flashcards for Ch 6`,steps:[
+{t:`cards`,h:`Flashcards`,cards:[[`Two model archetypes`,`Autoregressive token generation (LLM, VLM, ASR, TTS, embeddings) vs. iterative denoising (image/video).`],[`VLM structure`,`Standard LLM + small vision encoder (e.g. 2B encoder + 673B LLM in Mistral Large 3).`],[`Visual token rules`,`~1,000 tokens per high-res image (~4× low-res). 24 fps HD video ≈ 96K tokens for 4 seconds.`],[`Downsampling`,`Lowering image/video resolution or frame rate to shrink visual tokens—mandatory for video VLMs.`],[`Omni vs. specialized`,`General VLMs are flexible, but small dedicated models (e.g. OCR) are often faster and more accurate.`],[`Embedding traffic profiles`,`High-throughput backfills vs. low-latency lookups. Split them if traffic justifies it.`],[`Matryoshka embeddings`,`Let you truncate vector size dynamically. Impacts storage/search speed, not inference time.`],[`Embedding inference`,`TensorRT-LLM (XQA kernel) fastest; FP8 weights checked at ≥99% cosine sim. Scale horizontally, skip prefix cache/disagg.`],[`Whisper (ASR)`,`1.55B encoder-decoder (log-Mel → text). Decoder dominates time. Great on H100 MIG + TensorRT-LLM.`],[`Live ASR target`,`~200 ms round trip per chunk; stream via WebSockets + VAD at the API server layer.`],[`Long-file ASR`,`Whisper max = 30s chunks. Measure with RTF (e.g. 1000×). Dedicated VAD → parallel chunks → stitch.`],[`ASR hallucination fix`,`Detect via compression ratio / WPM; retry with higher temperature or re-chunk smaller.`],[`Diarization`,`Who spoke when (e.g. pyannote: segmentation, embedding, clustering). Takes ≥2× longer than ASR.`],[`TTS models (Orpheus)`,`~3B fine-tuned LLM + audio token vocab + separate audio decoder (e.g. compiled PyTorch SNAC).`],[`TTS batching`,`LLM backbone: TensorRT-LLM in-flight batching (FP8 OK). Audio decoder: dynamic batching (~15 ms timeout).`],[`TTS metrics`,`TTFB (~150 ms), time to first sentence, real-time TPS (~80–100 tok/s) → then scale concurrent streams.`],[`Voice architecture`,`Most apps use cascading ASR → LLM → TTS pipelines (cheaper & stronger than current speech-to-speech).`],[`Image gen bottlenecks`,`Compute-bound, 10–20× smaller than frontier LLMs; fuse norms & use FA3/FA4 to hit the compute ceiling.`],[`torch.compile for images`,`Cache the engine (multi-minute compile) and always compile on the target GPU model (e.g. B200).`],[`CFG skip trick`,`Skip prompt guidance on late denoising steps (e.g. last 20 of 50 → 80 passes instead of 100).`],[`Video gen baseline`,`Most demanding modality; batch size 1 across 8 GPUs (Blackwell/Rubin). Attention is 70–80% of compute.`],[`Video reuse caching`,`Timestep-based (skip steps) or transformer-based (skip layers) → ~30–40% faster.`],[`Video attention quant`,`MXFP8 for 2× FLOPS; keep early steps and first/last layers in FP16 (e.g. SageAttention).`],[`Context Parallelism`,`Replicate video model weights on every GPU; split attention across GPUs (ring attention).`],[`VAE latent decode`,`Final video decoding stage (~3–5% of time); can also be parallelized across GPUs.`]]}
+]}
+];
+</script>
+
+<script>
+{
+const app=document.getElementById('app');
+const LS=CH.ls;
+let S={ans:{},pos:{l:null,s:0},fin:{},at:{},last:null};
+let T={},raf=0;
+const typeName={mcq:`Quick check`,multi:`Select all`,match:`Match`,order:`Put in order`,sort:`Sort`,num:`Calculate`,open:`Think it through`,lab:`Lab`,cards:`Review`};
+const graded=s=>[`mcq`,`multi`,`match`,`order`,`sort`,`num`].includes(s.t);
+const key=(li,si)=>L[li].id+':'+si;
+const stepsOf=li=>[...L[li].steps,{t:`end`}];
+const col=li=>LINES[L[li].ln].c;
+
+function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296}}
+function perm(n,seed){const r=rng(seed),b=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}if(n>1&&b.every((v,i)=>v===i))b.reverse();return b}
+
+function score(li){let g=0,c=0,a=0;L[li].steps.forEach((s,i)=>{if(!graded(s))return;g++;const r=S.ans[key(li,i)];if(r){a++;if(r.ok)c++}});return{g,c,a}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+
+function home(){
+  let tg=0,tc=0,done=0,prev=null;
+  const rows=L.map((l,i)=>{
+    const sc=score(i);tg+=sc.g;tc+=sc.c;if(S.fin[l.id])done++;
+    let h='';
+    if(l.ln!==prev){const ln=LINES[l.ln];h+=`<div class="ln ${i===0?'first':''}" style="--c:${prev==null?ln.c:LINES[prev].c}"><span class="rail"><span class="ix">${ln.b}</span></span><div><h2>${ln.n}: ${ln.t}</h2></div><span></span></div>`;prev=l.ln}
+    const fin=S.fin[l.id];
+    const badge=sc.g?(sc.a?`<span class="sc ${sc.c===sc.g?'full':''}">${sc.c}/${sc.g}</span>`:`<span class="sc">${sc.g} Qs</span>`):`<span class="sc">${fin?'Done':'Cards'}</span>`;
+    h+=`<button class="st ${i===L.length-1?'last':''}" style="--c:${col(i)}" data-act="go" data-i="${i}"><span class="rail"><i class="dot ${fin?'done':''}"></i></span><span class="tx"><b>${l.title}</b><small>${l.ref}</small></span>${badge}</button>`;
+    return h}).join('');
+  const lt=S.last!=null&&L[S.last]?L[S.last]:null;const hub=/github\.io$/.test(location.hostname)?`<a class="hub" href="../">← All chapters</a>`:'';
+  app.innerHTML=`<header class="top"><div class="wrap">${hub}<h1>${CH.h}</h1><p>${CH.p}</p><div class="row"><button class="big" data-act="go" data-i="${lt?S.last:0}">${lt?'Continue: '+lt.title:'Start at station 1'} →</button><span class="stat"><b>${done}/${L.length}</b>stations</span><span class="stat"><b>${tc}/${tg}</b>correct</span></div></div></header><main class="map wrap">${rows}<p class="note">Your progress is saved in this browser on this device. The summaries and exercises are original study material based on the book, with page references for further reading.</p></main>`;
+}
+
+function lesson(){
+  const li=S.pos.l,st=stepsOf(li),si=Math.min(S.pos.s,st.length-1),s=st[si],k=key(li,si),r=S.ans[k];
+  if(T._k!==k){T=r?JSON.parse(JSON.stringify(r.v)):{};T._k=k}
+  S.at[L[li].id]=si;S.last=li;
+  if(s.t===`end`)S.fin[L[li].id]=1;
+  const prog=st.map((x,i)=>{const rr=S.ans[key(li,i)];let c=graded(x)?(rr?(rr.ok?'ok':'bad'):''):(i<si||S.fin[L[li].id]?'seen':'');return`<i class="${c} ${i===si?'cur':''}"></i>`}).join('');
+  const lk=!!r;
+  let body=R[s.t](s,k,lk,li);
+  if(graded(s)&&r)body+=fb(s,r.ok);
+  let pri;
+  if(s.t===`end`)pri=li<L.length-1?`<button class="btn pri" data-act="nextl">Next station →</button>`:`<button class="btn pri" data-act="map">Back to map</button>`;
+  else if(graded(s)&&!r)pri=`<button class="btn pri" data-act="check" ${ready(s)?'':'disabled'}>Check</button>`;
+  else pri=`<button class="btn pri" data-act="next">Next →</button>`;
+  app.innerHTML=`<header class="lh" style="--c:${col(li)}"><div class="wrap"><button class="back" data-act="map" aria-label="Back to map">← Map</button><div><small>${LINES[L[li].ln].n} · Station ${li+1} of ${L.length}</small><b>${L[li].title}</b></div></div><div class="wrap prog" aria-hidden="true">${prog}</div></header><main class="wrap card" id="card" style="--c:${col(li)}">${body}</main><nav class="nav"><div class="wrap"><button class="btn" data-act="prev">← Back</button><span>${si+1} / ${st.length}</span>${pri}</div></nav>`;
+  if(s.t===`lab`)LAB[s.kind].init();
+}
+
+function ready(s){
+  if(s.t===`mcq`)return T.sel!=null;
+  if(s.t===`multi`)return(T.sel||[]).length>0;
+  if(s.t===`match`)return s.pairs.every((p,i)=>T.m&&T.m[i]!=null&&T.m[i]!=='');
+  if(s.t===`sort`)return s.items.every((p,i)=>T.s&&T.s[i]!=null);
+  if(s.t===`num`)return T.n!=null&&!isNaN(parseNum(T.n));
+  return true}
+const parseNum=v=>parseFloat(String(v).replace(/[,$\s]/g,''));
+function grade(s){
+  if(s.t===`mcq`)return T.sel===s.a;
+  if(s.t===`multi`)return[...T.sel].sort().join()===[...s.a].sort().join();
+  if(s.t===`match`)return s.pairs.every((p,i)=>+T.m[i]===i);
+  if(s.t===`order`)return T.o.every((v,i)=>v===i);
+  if(s.t===`sort`)return s.items.every((it,i)=>T.s[i]===it[1]);
+  if(s.t===`num`)return Math.abs(parseNum(T.n)-s.a)<=(s.tol||0)+1e-9;
+  return true}
+function fb(s,ok){
+  let x='';
+  if(!ok&&s.t===`num`)x=`<p>Answer: <b>${s.a.toLocaleString()} ${s.unit}</b></p>`;
+  if(!ok&&s.t===`order`)x=`<p>Correct order:</p><ol>${s.items.map(t=>`<li>${t}</li>`).join('')}</ol>`;
+  const why=s.why?`<p>${s.why}</p>`:'';
+  return`<div class="fb ${ok?'ok':'bad'}" role="status"><b>${ok?'Correct.':'Not quite.'}</b>${x}${why}<button class="link" data-act="retry">Try this one again</button></div>`}
+
+const R={
+learn:(s)=>`<p class="kick">Read · ${s.ref}</p><h2>${s.h}</h2><div class="prose">${s.b}</div>`,
+mcq:(s,k,lk)=>{const p=perm(s.o.length,k);return`<p class="kick">${typeName.mcq}</p><p class="q">${s.q}</p><div class="opts">${p.map(i=>{let c=T.sel===i?'sel':'';if(lk){if(i===s.a)c='ok';else if(T.sel===i)c='bad'}return`<button class="opt ${c}" data-act="pick" data-i="${i}" ${lk?'disabled':''}>${s.o[i]}</button>`}).join('')}</div>`},
+multi:(s,k,lk)=>{const p=perm(s.o.length,k),sel=T.sel||[];return`<p class="kick">${typeName.multi}</p><p class="q">${s.q}</p><div class="opts">${p.map(i=>{const on=sel.includes(i),right=s.a.includes(i);let c=on?'sel':'';if(lk){c=on?(right?'ok':'bad'):(right?'miss':'')}return`<button class="opt ${c}" data-act="tog" data-i="${i}" aria-pressed="${on}" ${lk?'disabled':''}>${on?'☑':'☐'}&nbsp; ${s.o[i]}</button>`}).join('')}</div>`},
+match:(s,k,lk)=>{const p=perm(s.pairs.length,k);T.m=T.m||{};return`<p class="kick">${typeName.match}</p><p class="q">${s.q}</p>${s.pairs.map((pr,i)=>{const v=T.m[i]??'';let mk='';if(lk)mk=+v===i?`<span class="mk ok">✓ Correct</span>`:`<span class="mk bad">✗ Correct match: ${pr[1]}</span>`;return`<div class="mrow"><span>${pr[0]}</span><div><select id="m-${k}-${i}" data-act="match" data-i="${i}" ${lk?'disabled':''} aria-label="Match for ${pr[0]}"><option value="">Choose…</option>${p.map(j=>`<option value="${j}" ${String(v)===String(j)?'selected':''}>${s.pairs[j][1]}</option>`).join('')}</select>${mk}</div></div>`}).join('')}`},
+order:(s,k,lk)=>{if(!T.o)T.o=perm(s.items.length,k);const n=T.o.length;return`<p class="kick">${typeName.order}</p><p class="q">${s.q}</p><p class="hint">Use the arrows to reorder, first at the top.</p>${T.o.map((v,i)=>`<div class="orow"><em>${i+1}</em><span>${s.items[v]}${lk?(v===i?' <span class="mk ok">✓</span>':' <span class="mk bad">✗</span>'):''}</span><span class="ud"><button data-act="up" data-i="${i}" aria-label="Move up" ${lk||i===0?'disabled':''}>↑</button><button data-act="down" data-i="${i}" aria-label="Move down" ${lk||i===n-1?'disabled':''}>↓</button></span></div>`).join('')}`},
+sort:(s,k,lk)=>{const p=perm(s.items.length,k);T.s=T.s||{};return`<p class="kick">${typeName.sort}</p><p class="q">${s.q}</p>${p.map(i=>{const it=s.items[i],v=T.s[i];return`<div class="srow"><span>${it[0]}</span><div class="seg" role="group">${s.bk.map((b,j)=>{let c=v===j?'sel':'';if(lk){if(j===it[1]&&v===j)c='ok';else if(v===j)c='bad'}return`<button class="${c}" data-act="bk" data-i="${i}" data-b="${j}" aria-pressed="${v===j}" ${lk?'disabled':''}>${b}</button>`}).join('')}</div>${lk&&v!==it[1]?`<span class="mk bad">Belongs in: ${s.bk[it[1]]}</span>`:''}</div>`}).join('')}`},
+num:(s,k,lk)=>`<p class="kick">${typeName.num}</p><p class="q">${s.q}</p><div class="num"><input type="text" inputmode="decimal" id="n-${k}" data-act="num" value="${T.n??''}" ${lk?'disabled':''} aria-label="Your answer" autocomplete="off"><span>${s.unit}</span></div>`,
+open:(s,k)=>`<p class="kick">${typeName.open}</p><p class="q">${s.q}</p><textarea id="t-${k}" data-act="txt" placeholder="Write your answer before you look at the model answer…">${(T.txt||'').replace(/</g,'&lt;')}</textarea>${T.shown?`<div class="model"><b>Model answer</b>${s.model}</div>`:`<button class="link" data-act="reveal">Show model answer</button>`}`,
+lab:(s)=>`<p class="kick">${typeName.lab}</p><h2>${s.h}</h2><p class="q" style="font-weight:500">${s.q}</p>${LAB[s.kind].html()}`,
+cards:(s)=>{const n=s.cards.length;T.ci=T.ci||0;const c=s.cards[T.ci];return`<p class="kick">${typeName.cards} · ${n} cards</p><h2>${s.h}</h2><p class="hint" style="margin:0 0 14px">Tap the card to flip it. Try to say the answer first.</p><div class="deck"><button class="fc ${T.flip?'back':''}" data-act="flip" aria-live="polite"><span><small>${T.flip?'Answer':'Term'} · ${T.ci+1}/${n}</small>${T.flip?c[1]:c[0]}</span></button><div class="dk"><button class="btn" data-act="cprev" ${T.ci===0?'disabled':''}>← Prev</button><button class="btn" data-act="cnext" ${T.ci===n-1?'disabled':''}>Next card →</button></div></div>`},
+end:(s,k,lk,li)=>{const sc=score(li),miss=L[li].steps.map((x,i)=>[x,i]).filter(([x,i])=>graded(x)&&!(S.ans[key(li,i)]?.ok));const pct=sc.g?Math.round(sc.c/sc.g*100):100;return`<p class="kick">Station complete</p><h2>${L[li].title}</h2>${sc.g?`<p class="score">${sc.c}/${sc.g}</p><p>${pct===100?'Every answer correct. On to the next station.':pct>=70?'Solid. Have another go at the ones you missed so they stick.':'Worth one more pass: retry the missed ones, then reread the summaries.'}</p>`:`<p>Review deck finished. ${CH.next}</p>`}${miss.length?`<h3 style="margin-top:22px">To revisit</h3><ul class="miss">${miss.map(([x])=>`<li>${x.q}</li>`).join('')}</ul><button class="btn" data-act="redo" style="margin-top:10px">Retry missed questions</button>`:''}<p class="ref">Book reference: ${L[li].ref}</p>`}
+};
+
+/* labs */
+let ro=null;
+const $id=i=>document.getElementById(i);
+const LAB={};
+const seg=(name,arr,cur,lab)=>`<div><b>${name}</b><div class="seg" role="group" style="margin-top:6px">${arr.map((x,i)=>`<button data-act="labact" data-g="${lab}" data-v="${i}" class="${cur===i?'sel':''}" aria-pressed="${cur===i}">${Array.isArray(x)?x[0]:x}</button>`).join('')}</div></div>`;
+
+const FPS_OPT=[1,2,4,8,12,24];
+LAB.vtok={
+ html(){T.vm=T.vm??1;T.vn=T.vn??4;T.vd=T.vd??4;T.vf=T.vf??5;T.vr=T.vr??1;return`<div class="lab">
+  ${seg(`Input type`,[`Images`,`Video clip`],T.vm,`m`)}
+  ${seg(`Resolution`,[`Low res (~250 tok/frame)`,`High res (~1,000 tok/frame)`],T.vr,`r`)}
+  <div id="vctl"></div>
+  <div id="vbars"></div>
+  <div class="verd" id="vverd" role="status"></div>
+  <div class="calc" id="vcalc"></div>
+  <p class="hint" style="margin:0">Uses Chapter 6's rule of thumb: ~1,000 tokens per high-res frame (~4× low-res) and 24 fps cinematic video. Real vision encoders vary by architecture and tiling.</p>
+ </div>`},
+ init(){this.renderCtl();this.draw()},
+ renderCtl(){
+  if(T.vm===0)$id('vctl').innerHTML=`<label for="r-vn">Number of images <output id="o-vn"></output><input type="range" id="r-vn" data-act="lab" min="1" max="20" step="1" value="${T.vn}"></label>`;
+  else $id('vctl').innerHTML=`<label for="r-vd">Clip duration <output id="o-vd"></output><input type="range" id="r-vd" data-act="lab" min="1" max="30" step="1" value="${T.vd}"></label><label for="r-vf">Frame rate <output id="o-vf"></output><input type="range" id="r-vf" data-act="lab" min="0" max="${FPS_OPT.length-1}" step="1" value="${T.vf}"></label>`;
+ },
+ input(t){if(t.id==='r-vn')T.vn=+t.value;else if(t.id==='r-vd')T.vd=+t.value;else if(t.id==='r-vf')T.vf=+t.value;this.draw()},
+ act(b){const k={m:'vm',r:'vr'}[b.dataset.g];T[k]=+b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});if(k==='vm')this.renderCtl();this.draw()},
+ draw(){
+  const tpf=T.vr===1?1000:250;
+  let frames=0;
+  if(T.vm===0){frames=T.vn;$id('o-vn').textContent=`${frames} image${frames===1?'':'s'}`}
+  else{const fps=FPS_OPT[T.vf];frames=T.vd*fps;$id('o-vd').textContent=`${T.vd} s`;$id('o-vf').textContent=`${fps} fps`}
+  const tok=frames*tpf;
+  const pct=Math.min(100,tok/100000*100);
+  $id('vbars').innerHTML=`<div class="pbar"><span>Visual tokens</span><div class="trk"><i class="fin" style="width:${pct.toFixed(1)}%"></i></div><em>${tok.toLocaleString()}</em></div><div class="pbar"><span>100K ref</span><div class="trk"><i class="raw" style="width:100%"></i></div><em>100,000</em></div>`;
+  const v=$id('vverd');
+  if(tok<=8000){v.className='verd ok';v.textContent=`Manageable visual prefill (${tok.toLocaleString()} tokens). Standard prefix caching handles repeated queries well.`}
+  else if(tok<=32000){v.className='verd warn';v.textContent=`Heavy visual context (${tok.toLocaleString()} tokens). Consider KV quantization and prefix caching—or downsampling if latency is tight.`}
+  else{v.className='verd bad';v.textContent=`Massive visual context (${tok.toLocaleString()} tokens)! Downsampling resolution/fps is practically mandatory, alongside KV offloading and disaggregation.`}
+  $id('vcalc').innerHTML=`<div>Frames encoded<b>${frames}</b></div><div>Tokens/frame<b>${tpf.toLocaleString()}</b></div><div>Total visual tokens<b>${tok.toLocaleString()}</b></div>`;
+ }
+};
+
+LAB.cfg={
+ html(){T.cs=T.cs??50;T.ck=T.ck??20;T.cp=T.cp??40;return`<div class="lab">
+  <label for="r-cs">Total denoising steps <output id="o-cs"></output><input type="range" id="r-cs" data-act="lab" min="20" max="60" step="5" value="${T.cs}"></label>
+  <label for="r-ck">Late steps skipping guidance <output id="o-ck"></output><input type="range" id="r-ck" data-act="lab" min="0" max="40" step="5" value="${T.ck}"></label>
+  <label for="r-cp">Time per single denoiser pass <output id="o-cp"></output><input type="range" id="r-cp" data-act="lab" min="20" max="150" step="10" value="${T.cp}"></label>
+  <div id="cbars"></div>
+  <div class="verd" id="cverd" role="status"></div>
+  <div class="calc" id="ccalc"></div>
+  <p class="hint" style="margin:0">Each guided step runs 2 passes (prompt-guided + unguided); unguided late steps run 1 pass. Total step count stays unchanged.</p>
+ </div>`},
+ init(){this.draw()},
+ input(t){if(t.id==='r-cs')T.cs=+t.value;else if(t.id==='r-ck')T.ck=+t.value;else if(t.id==='r-cp')T.cp=+t.value;this.draw()},
+ act(){},
+ draw(){
+  const steps=T.cs, skip=Math.min(T.ck,steps), ms=T.cp;
+  $id('o-cs').textContent=`${steps} steps`;
+  $id('o-ck').textContent=`last ${skip} steps`;
+  $id('o-cp').textContent=`${ms} ms`;
+  const base=steps*2, opt=(steps-skip)*2+skip;
+  const saved=base-opt, pct=Math.round(saved/base*100);
+  $id('cbars').innerHTML=
+    `<div class="pbar"><span>All guided</span><div class="trk"><i class="raw" style="width:100%"></i></div><em>${base} passes</em></div>`+
+    `<div class="pbar"><span>CFG skipped</span><div class="trk"><i class="fin" style="width:${(opt/base*100).toFixed(1)}%"></i></div><em>${opt} passes</em></div>`;
+  const v=$id('cverd');
+  if(skip===0){v.className='verd warn';v.textContent=`Baseline: all ${steps} steps run twice (${base} passes). Try skipping guidance on the last 15–20 steps.`}
+  else if(skip/steps<=0.45){v.className='verd ok';v.textContent=`Sweet spot: saves ${saved} passes (${pct}%) while keeping guidance on the early structure-setting steps.`}
+  else{v.className='verd bad';v.textContent=`Aggressive skip (${Math.round(skip/steps*100)}% of steps): check prompt adherence carefully—early steps lock in composition.`}
+  $id('ccalc').innerHTML=`<div>Baseline time<b>${(base*ms/1000).toFixed(2)} s</b></div><div>With CFG skip<b>${(opt*ms/1000).toFixed(2)} s</b></div><div>Saved<b>${saved*ms} ms (${pct}%)</b></div>`;
+ }
+};
+
+function view(){cancelAnimationFrame(raf);ro?.disconnect();if(S.pos.l==null)home();else lesson();save()}
+function move(d){const st=stepsOf(S.pos.l);const n=S.pos.s+d;if(n<0){S.pos.l=null}else if(n<st.length){S.pos.s=n}view();scrollTo(0,0)}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,i=+b.dataset.i;
+  const li=S.pos.l,s=li!=null?stepsOf(li)[S.pos.s]:null;
+  if(a===`go`){S.pos={l:i,s:S.fin[L[i].id]?0:(S.at[L[i].id]||0)};T={};view();scrollTo(0,0)}
+  else if(a===`map`){S.pos.l=null;view();scrollTo(0,0)}
+  else if(a===`next`)move(1);
+  else if(a===`prev`)move(-1);
+  else if(a===`nextl`){S.pos={l:li+1,s:0};view();scrollTo(0,0)}
+  else if(a===`pick`){T.sel=i;view()}
+  else if(a===`tog`){const sel=T.sel||[];T.sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i];view()}
+  else if(a===`bk`){T.s=T.s||{};T.s[i]=+b.dataset.b;view()}
+  else if(a===`up`||a===`down`){const j=a===`up`?i-1:i+1;[T.o[i],T.o[j]]=[T.o[j],T.o[i]];view();document.querySelectorAll(`[data-act="${a}"]`)[j]?.focus()}
+  else if(a===`check`){if(!ready(s))return;const k=key(li,S.pos.s);const v=JSON.parse(JSON.stringify(T));S.ans[k]={ok:grade(s),v};view()}
+  else if(a===`retry`){const k=key(li,S.pos.s);delete S.ans[k];T={};view()}
+  else if(a===`reveal`){T.shown=1;view()}
+  else if(a===`labact`)LAB[s.kind].act(b);
+  else if(a===`flip`){T.flip=!T.flip;view()}
+  else if(a===`cnext`||a===`cprev`){T.ci+=a===`cnext`?1:-1;T.flip=0;view()}
+  else if(a===`redo`){let first=null;L[li].steps.forEach((x,j)=>{const k=key(li,j);if(graded(x)&&!(S.ans[k]?.ok)){delete S.ans[k];if(first==null)first=j}});T={};S.pos.s=first??0;view();scrollTo(0,0)}
+});
+app.addEventListener('change',e=>{const t=e.target;if(t.dataset.act===`match`){T.m=T.m||{};T.m[+t.dataset.i]=t.value;view();document.getElementById(t.id)?.focus()}});
+app.addEventListener('input',e=>{const t=e.target,a=t.dataset.act;
+  if(a===`num`){T.n=t.value;const c=document.querySelector('[data-act="check"]');if(c)c.disabled=!ready(stepsOf(S.pos.l)[S.pos.s])}
+  else if(a===`txt`){T.txt=t.value}
+  else if(a===`lab`)LAB[stepsOf(S.pos.l)[S.pos.s].kind].input(t);
+});
+app.addEventListener('keydown',e=>{if(e.key===`Enter`&&e.target.dataset.act===`num`){document.querySelector('[data-act="check"]:not(:disabled)')?.click()}});
+addEventListener('keydown',e=>{if(S.pos.l==null||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key===`ArrowRight`)document.querySelector('[data-act="next"],[data-act="nextl"]')?.click();if(e.key===`ArrowLeft`)move(-1)});
+
+function start(d){let x=d&&d.ans?d:null;if(!x){try{x=JSON.parse(localStorage.getItem(LS))}catch(e){}}if(x&&x.ans)S=Object.assign(S,x);S.fin=S.fin||{};S.at=S.at||{};S.pos=S.pos||{l:null,s:0};view()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

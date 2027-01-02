@@ -11,6 +11,7 @@ Interactive, step-by-step study exercises for *Inference Engineering* by Philip 
 | [3: Hardware](ch03/) | 12 stations, 49 scored questions, VRAM fit-planner and interconnect-race labs, a five-workload hardware capstone, 25 flashcards |
 | [4: Software](ch04/) | 11 stations, 43 scored questions, kernel-fusion and engine-picker labs, a four-service software-stack capstone, 25 flashcards |
 | [5: Techniques](ch05/) | 12 stations, 49 scored questions, quantization-explorer and speculative-decoding labs, a four-deployment tuning capstone, 25 flashcards |
+| [6: Modalities](ch06/) | 10 stations, 40 scored questions, visual-token-budget and CFG-step-saver labs, a four-product multimodal capstone, 25 flashcards |
 
 Each chapter is a single self-contained HTML file, with no build step. Progress is saved in your browser's localStorage.
 
